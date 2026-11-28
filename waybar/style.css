@@ -162,7 +162,8 @@ tooltip {
 }
 
 #custom-performance {
-  border-radius: 9px;
+  background: @main-bg;
+  border-radius: 0px;
   padding-left: 8px;
   padding-right: 8px;
   transition: background-color 0.2s ease, color 0.2s ease, border-radius 0.2s ease;
@@ -171,7 +172,7 @@ tooltip {
 #custom-performance:hover {
   background: @main-fg;
   color: @wb-hvr-fg;
-  border-radius: 9px;
+  border-radius: 0px;
 }
 
 #custom-seekback:hover,

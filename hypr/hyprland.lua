@@ -80,7 +80,7 @@ hl.config({
             enabled = true,
             ignore_opacity = true,
             size = 8,
-            passes = 2,
+            passes = 1,
             new_optimizations = true,
             xray = false,
             noise = 0,
