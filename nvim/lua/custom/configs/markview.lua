@@ -1,124 +1,124 @@
 local config = {
-    preview = {
-        enable = true,
-        modes = { "n", "no", "c" },
-        hybrid_modes = { "n" },
-    },
+	preview = {
+		enable = true,
+		modes = { "n", "no", "c" },
+		hybrid_modes = { "n" },
+	},
 
-    markdown = {
-        code_blocks = {
-            enable = true,
-            style = "block",
-            default = {
-                block_hl = nil,
-                pad_hl = nil,
-            },
-        },
-        block_quotes = {
-            enable = true,
-            wrap = true,
-            default = {
-                border = "▋",
-                hl = "MarkviewBlockQuoteDefault",
-            },
-            ["NOTE"] = {
-                hl = "MarkviewBlockQuoteNote",
-                preview = "󰋽 Note",
-                title = true,
-                icon = "󰋽",
-            },
-            ["TIP"] = {
-                hl = "MarkviewBlockQuoteOk",
-                preview = " Tip",
-                title = true,
-                icon = "",
-            },
-            ["WARNING"] = {
-                hl = "MarkviewBlockQuoteWarn",
-                preview = " Warning",
-                title = true,
-                icon = "",
-            },
-            ["CAUTION"] = {
-                hl = "MarkviewBlockQuoteError",
-                preview = "󰳦 Caution",
-                title = true,
-                icon = "󰳦",
-            },
-        },
+	markdown = {
+		code_blocks = {
+			enable = true,
+			style = "block",
+			default = {
+				block_hl = nil,
+				pad_hl = nil,
+			},
+		},
+		block_quotes = {
+			enable = true,
+			wrap = true,
+			default = {
+				border = "▋",
+				hl = "MarkviewBlockQuoteDefault",
+			},
+			["NOTE"] = {
+				hl = "MarkviewBlockQuoteNote",
+				preview = "󰋽 Note",
+				title = true,
+				icon = "󰋽",
+			},
+			["TIP"] = {
+				hl = "MarkviewBlockQuoteOk",
+				preview = " Tip",
+				title = true,
+				icon = "",
+			},
+			["WARNING"] = {
+				hl = "MarkviewBlockQuoteWarn",
+				preview = " Warning",
+				title = true,
+				icon = "",
+			},
+			["CAUTION"] = {
+				hl = "MarkviewBlockQuoteError",
+				preview = "󰳦 Caution",
+				title = true,
+				icon = "󰳦",
+			},
+		},
 
-        list_items = {
-            enable = true,
-            wrap = true,
+		list_items = {
+			enable = true,
+			wrap = true,
 
-            indent_size = function(buffer)
-                if type(buffer) ~= "number" then
-                    return vim.bo.shiftwidth or 4
-                end
+			indent_size = function(buffer)
+				if type(buffer) ~= "number" then
+					return vim.bo.shiftwidth or 4
+				end
 
-                --- Use 'shiftwidth' value.
-                return vim.bo[buffer].shiftwidth or 4
-            end,
-            shift_width = 4,
+				--- Use 'shiftwidth' value.
+				return vim.bo[buffer].shiftwidth or 4
+			end,
+			shift_width = 4,
 
-            marker_minus = {
-                add_padding = true,
-                text = function(_, item)
-                    local level = math.floor(item.indent / 4) + 1
-                    local icons = { "●", "○", "◉", "◎", "◍", "▪", "▫", "◆", "◇", "◈" }
-                    return icons[((level - 1) % #icons) + 1]
-                end,
-                hl = "MarkviewListItemMinus",
-            },
+			marker_minus = {
+				add_padding = true,
+				text = function(_, item)
+					local level = math.floor(item.indent / 4) + 1
+					local icons = { "●", "○", "◉", "◎", "◍", "▪", "▫", "◆", "◇", "◈" }
+					return icons[((level - 1) % #icons) + 1]
+				end,
+				hl = "MarkviewListItemMinus",
+			},
 
-            marker_plus = {
-                add_padding = true,
-                text = function(_, item)
-                    local level = math.floor(item.indent / 4) + 1
-                    local icons = { "●", "○", "◉", "◎", "◍", "▪", "▫", "◆", "◇", "◈" }
-                    return icons[((level - 1) % #icons) + 1]
-                end,
-                hl = "MarkviewListItemPlus",
-            },
+			marker_plus = {
+				add_padding = true,
+				text = function(_, item)
+					local level = math.floor(item.indent / 4) + 1
+					local icons = { "●", "○", "◉", "◎", "◍", "▪", "▫", "◆", "◇", "◈" }
+					return icons[((level - 1) % #icons) + 1]
+				end,
+				hl = "MarkviewListItemPlus",
+			},
 
-            marker_star = {
-                add_padding = true,
-                text = function(_, item)
-                    local level = math.floor(item.indent / 4) + 1
-                    local icons = { "●", "○", "◉", "◎", "◍", "▪", "▫", "◆", "◇", "◈" }
-                    return icons[((level - 1) % #icons) + 1]
-                end,
-                hl = "MarkviewListItemStar",
-            },
-        },
-    },
+			marker_star = {
+				add_padding = true,
+				text = function(_, item)
+					local level = math.floor(item.indent / 4) + 1
+					local icons = { "●", "○", "◉", "◎", "◍", "▪", "▫", "◆", "◇", "◈" }
+					return icons[((level - 1) % #icons) + 1]
+				end,
+				hl = "MarkviewListItemStar",
+			},
+		},
+	},
 
-    markdown_inline = {
-        hyperlinks = {
-            enable = true,
+	markdown_inline = {
+		hyperlinks = {
+			enable = true,
 
-            default = {
-                icon = "󰌷 ",
-                hl = "MarkviewHyperlink",
-            },
+			default = {
+				icon = "󰌷 ",
+				hl = "MarkviewHyperlink",
+			},
 
-            -- YouTube links
-            ["youtube%.com"] = {
-                icon = " ",
-                hl = "MarkviewYouTube",
-            },
+			-- YouTube links
+			["youtube%.com"] = {
+				icon = " ",
+				hl = "MarkviewYouTube",
+			},
 
-            -- Twitter/X links
-            ["x%.com"] = {
-                icon = "𝕏 ",
-                hl = "MarkviewTwitter",
-            },
-            ["twitter%.com"] = {
-                icon = "𝕏 ",
-                hl = "MarkviewTwitter",
-            },
-        },
-    },
+			-- Twitter/X links
+			["x%.com"] = {
+				icon = "𝕏 ",
+				hl = "MarkviewTwitter",
+			},
+			["twitter%.com"] = {
+				icon = "𝕏 ",
+				hl = "MarkviewTwitter",
+			},
+		},
+	},
 }
 
 -- Define custom highlights
@@ -139,13 +139,13 @@ vim.api.nvim_set_hl(0, "MarkviewTwitter", { fg = "#1DA1F2" })
 
 -- Bold and italic text highlights (treesitter syntax groups)
 vim.api.nvim_set_hl(0, "@markup.strong.markdown_inline", {
-    fg = "#89B4FA",
-    bold = true,
+	fg = "#89B4FA",
+	bold = true,
 })
 
 vim.api.nvim_set_hl(0, "@markup.italic.markdown_inline", {
-    fg = "#74C7EC",
-    italic = true,
+	fg = "#74C7EC",
+	italic = true,
 })
 
 return config

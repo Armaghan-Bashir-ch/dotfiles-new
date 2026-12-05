@@ -5,16 +5,16 @@ import QtQuick
 
 Item {
     id: root
-    
+
     property color rippleColor: Qt.rgba(1, 1, 1, 0.2)
     property int rippleDuration: Material3Anim.medium4
     property bool centered: false
-    
+
     // Clip to parent bounds
     clip: true
-    
+
     signal triggered(real x, real y)
-    
+
     // Trigger ripple at click point
     function trigger(mouseX, mouseY) {
         const ripple = rippleComponent.createObject(root, {
@@ -23,23 +23,23 @@ Item {
         })
         ripple.start()
     }
-    
+
     // Trigger ripple from center
     function triggerCentered() {
         trigger(width / 2, height / 2)
     }
-    
+
     Component {
         id: rippleComponent
-        
+
         Item {
             id: ripple
             anchors.fill: parent
-            
+
             property real startX: 0
             property real startY: 0
             property real maxRadius: Math.sqrt(parent.width * parent.width + parent.height * parent.height)
-            
+
             Rectangle {
                 id: circle
                 x: ripple.startX - radius
@@ -49,10 +49,10 @@ Item {
                 radius: 0
                 color: root.rippleColor
                 opacity: 0
-                
+
                 SequentialAnimation {
                     id: animation
-                    
+
                     ParallelAnimation {
                         NumberAnimation {
                             target: circle
@@ -62,7 +62,7 @@ Item {
                             duration: root.rippleDuration
                             easing.bezierCurve: Material3Anim.standardDecelerate
                         }
-                        
+
                         SequentialAnimation {
                             NumberAnimation {
                                 target: circle
@@ -81,13 +81,13 @@ Item {
                             }
                         }
                     }
-                    
+
                     ScriptAction {
                         script: ripple.destroy()
                     }
                 }
             }
-            
+
             function start() {
                 animation.start()
             }

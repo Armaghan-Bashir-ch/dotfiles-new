@@ -8,12 +8,12 @@ import "." as QsServices
 
 Singleton {
     id: root
-    
+
     // Pywal color properties with defaults as proper colors
     property color background: "#070605"
     property color foreground: "#e9e5e6"
     property color cursor: "#e9e5e6"
-    
+
     // Individual color properties for easy access
     property color color0: "#070605"
     property color color1: "#DE1222"
@@ -31,23 +31,23 @@ Singleton {
     property color color13: "#9A847D"
     property color color14: "#B39FA7"
     property color color15: "#e9e5e6"
-    
+
     // === Semantic Color Tokens ===
     // Use these instead of hardcoded colors for consistency
-    
+
     // Primary accent color (derived from pywal)
     readonly property color primary: color4
     readonly property color primaryContainer: Qt.rgba(color4.r, color4.g, color4.b, 0.2)
     readonly property color onPrimary: foreground
-    
+
     // Secondary accent
     readonly property color secondary: color5
     readonly property color secondaryContainer: Qt.rgba(color5.r, color5.g, color5.b, 0.2)
-    
+
     // Tertiary accent
     readonly property color tertiary: color6
     readonly property color tertiaryContainer: Qt.rgba(color6.r, color6.g, color6.b, 0.2)
-    
+
     // Surface colors (solid Material 3-style containers)
     readonly property color surface: Qt.lighter(background, 1.03)
     readonly property color surfaceDim: Qt.darker(background, 1.08)
@@ -66,11 +66,11 @@ Singleton {
     readonly property color glassHighest: surfaceContainerHighest
     readonly property color glassBorder: outlineVariant
     readonly property color glassBorderStrong: Qt.rgba(primary.r, primary.g, primary.b, 0.28)
-    
+
     // Outline colors
     readonly property color outline: color8
     readonly property color outlineVariant: Qt.rgba(color8.r, color8.g, color8.b, 0.5)
-    
+
     // State colors
     readonly property color success: color2      // Green
     readonly property color onSuccess: background
@@ -79,22 +79,22 @@ Singleton {
     readonly property color error: color1        // Red
     readonly property color onError: foreground
     readonly property color info: color4         // Blue-ish accent
-    
+
     // Interactive state overlays
     readonly property color stateLayerLight: Qt.rgba(foreground.r, foreground.g, foreground.b, 1)
     readonly property color stateLayerDark: Qt.rgba(background.r, background.g, background.b, 1)
-    
+
     // Inverse colors (for contrast situations)
     readonly property color inverseSurface: foreground
     readonly property color inverseOnSurface: background
     readonly property color inversePrimary: Qt.lighter(primary, 1.5)
-    
+
     // Scrim (overlay for modals)
     readonly property color scrim: Qt.rgba(0, 0, 0, 0.5)
-    
+
     // Shadow color
     readonly property color shadow: Qt.rgba(0, 0, 0, 0.3)
-    
+
     function loadColors(text: string): void {
         try {
             const data = JSON.parse(text);
@@ -127,7 +127,7 @@ Singleton {
             QsServices.Logger.error("Pywal", "Failed to parse colors.json", e?.message ?? e)
         }
     }
-    
+
     // Load colors from pywal cache
     FileView {
         id: pywalFile

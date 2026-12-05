@@ -2,103 +2,102 @@ filekinds:
   normal:
     foreground: 14
   directory:
-    foreground: '#80a8fd'
+    foreground: "#80a8fd"
   symlink:
     foreground: Cyan
   executable:
     foreground: Green
 filenames:
   # Just change the icon glyph
-  hypr: {icon: {glyph: ""}}
-  .config/hypr: {icon: {glyph: ""}}
-  README.md: {icon: {glyph: ""}}
-  current_theme.txt: {icon: {glyph: ""}}
-  hyprland.conf: {icon: {glyph: ""}}
-  hyprlock.conf: {icon: {glyph: ""}}
-  hyprpaper.conf: {icon: {glyph: ""}}
-  hypridle.conf: {icon: {glyph: ""}}
-  hyprsunset.conf: {icon: {glyph: ""}}
-  ghostty/config: {icon: {glyph: "󰊠"}}
-  ghostty: {icon: {glyph: "󰊠"}}
-  ghostty-git: {icon: {glyph: "󰊠"}}
-  .tmux: {icon: {glyph: ""}}
-  .tmux.conf: {icon: {glyph: ""}}
-  git: {icon: {glyph: ""}}
-  .git: {icon: {glyph: ""}}
-  dotfiles: {icon: {glyph: "󰙅"}}
-  paru: {icon: {glyph: ""}}
-  yay: {icon: {glyph: ""}}
-  peru: {icon: {glyph: ""}}
-  .bun: {icon: {glyph: ""}}
-  zsh: {icon: {glyph: ""}}
-  .zsh: {icon: {glyph: ""}}
-  .zshrc: {icon: {glyph: ""}}
-  armaghan@work: {icon: {glyph: ""}}
-  .scripts: {icon: {glyph: ""}}
-  backgrounds: {icon: {glyph: ""}}
-  wallselect: {icon: {glyph: ""}}
-  wifi: {icon: {glyph: "󰤨"}}
-  quickshell-network: {icon: {glyph: "󰤥"}}
-  COMMIT_EDITMSG: {icon: {glyph: ""}}
-  hooks: {icon: {glyph: "󰛢"}}
-  objects: {icon: {glyph: "󰆦"}}
-  logs: {icon: {glyph: "󰦨"}}
-  refs: {icon: {glyph: "󰑖"}}
-  info: {icon: {glyph: "󰋼"}}
-  themes: {icon: {glyph: "󰖔"}}
-  .themes: {icon: {glyph: "󰖔"}}
-  launcher: {icon: {glyph: ""}}
-  clipboard: {icon: {glyph: ""}}
-  books: {icon: {glyph: ""}}
-  app-icons: {icon: {glyph: ""}}
-  bin: {icon: {glyph: ""}}
-  go: {icon: {glyph: ""}}
-  downloads: {icon: {glyph: ""}}
-  .local: {icon: {glyph: ""}}
-  .omo: {icon: {glyph: ""}}
-  waybar: {icon: {glyph: "󰕰"}}
-  obsidian-snippets: {icon: {glyph: "󱓧"}}
-  rofi: {icon: {glyph: ""}}
-  wlogout: {icon: {glyph: ""}}
-  cava: {icon: {glyph: "󰎈"}}
-  alacritty: {icon: {glyph: "󰞯"}}
-  fastfetch: {icon: {glyph: "⟁"}}
-  .pk10k.zsh: {icon: {glyph: ""}}
-  lua: {icon: {glyph: ""}}
-  snippets: {icon: {glyph: ""}}
-  core: {icon: {glyph: ""}}
-  custom: {icon: {glyph: ""}}
-  plugins: {icon: {glyph: ""}}
-  configs: {icon: {glyph: "󱁿"}}
-  scripts: {icon: {glyph: "󰨊"}}
-  .ssh: {icon: {glyph: ""}}
-  ssh-keys: {icon: {glyph: ""}}
-  spotify: {icon: {glyph: ""}}
-  todo.md: {icon: {glyph: ""}}
-  TODO.md: {icon: {glyph: ""}}
-  .wakatime: {icon: {glyph: ""}}
-  .gemini: {icon: {glyph: ""}}
-  .figlet: {icon: {glyph: ""}}
-  lazygit: {icon: {glyph: ""}}
-  .n8n: {icon: {glyph: ""}}
-  usr: {icon: {glyph: ""}}
-  opencode: {icon: {glyph: ""}}
-  btop: {icon: {glyph: ""}}
-  wakafetch: {icon: {glyph: ""}}
-  movies: {icon: {glyph: ""}}
-  others: {icon: {glyph: ""}}
-  yazi: {icon: {glyph: "󱧶"}}
-  nvim: {icon: {glyph: ""}}
-  eza: {icon: {glyph: ""}}
-  bluetooth: {icon: {glyph: ""}}
-  quickshell-bluetooth: {icon: {glyph: ""}}
-  quickshell-controlcenter: {icon: {glyph: "󰌏"}}
-  quickshell-osd: {icon: {glyph: ""}}
-  quickshell-powerprofile: {icon: {glyph: "󰠠"}}
-  quickshell-notify: {icon: {glyph: "󰎟"}}
-  styles: {icon: {glyph: ""}}
-  runs: {icon: {glyph: "󱑤"}}
+  hypr: { icon: { glyph: "" } }
+  .config/hypr: { icon: { glyph: "" } }
+  README.md: { icon: { glyph: "" } }
+  current_theme.txt: { icon: { glyph: "" } }
+  hyprland.conf: { icon: { glyph: "" } }
+  hyprlock.conf: { icon: { glyph: "" } }
+  hyprpaper.conf: { icon: { glyph: "" } }
+  hypridle.conf: { icon: { glyph: "" } }
+  hyprsunset.conf: { icon: { glyph: "" } }
+  ghostty/config: { icon: { glyph: "󰊠" } }
+  ghostty: { icon: { glyph: "󰊠" } }
+  ghostty-git: { icon: { glyph: "󰊠" } }
+  .tmux: { icon: { glyph: "" } }
+  .tmux.conf: { icon: { glyph: "" } }
+  git: { icon: { glyph: "" } }
+  .git: { icon: { glyph: "" } }
+  dotfiles: { icon: { glyph: "󰙅" } }
+  paru: { icon: { glyph: "" } }
+  yay: { icon: { glyph: "" } }
+  peru: { icon: { glyph: "" } }
+  .bun: { icon: { glyph: "" } }
+  zsh: { icon: { glyph: "" } }
+  .zsh: { icon: { glyph: "" } }
+  .zshrc: { icon: { glyph: "" } }
+  armaghan@work: { icon: { glyph: "" } }
+  .scripts: { icon: { glyph: "" } }
+  backgrounds: { icon: { glyph: "" } }
+  wallselect: { icon: { glyph: "" } }
+  wifi: { icon: { glyph: "󰤨" } }
+  quickshell-network: { icon: { glyph: "󰤥" } }
+  COMMIT_EDITMSG: { icon: { glyph: "" } }
+  hooks: { icon: { glyph: "󰛢" } }
+  objects: { icon: { glyph: "󰆦" } }
+  logs: { icon: { glyph: "󰦨" } }
+  refs: { icon: { glyph: "󰑖" } }
+  info: { icon: { glyph: "󰋼" } }
+  themes: { icon: { glyph: "󰖔" } }
+  .themes: { icon: { glyph: "󰖔" } }
+  launcher: { icon: { glyph: "" } }
+  clipboard: { icon: { glyph: "" } }
+  books: { icon: { glyph: "" } }
+  app-icons: { icon: { glyph: "" } }
+  bin: { icon: { glyph: "" } }
+  go: { icon: { glyph: "" } }
+  downloads: { icon: { glyph: "" } }
+  .local: { icon: { glyph: "" } }
+  .omo: { icon: { glyph: "" } }
+  waybar: { icon: { glyph: "󰕰" } }
+  obsidian-snippets: { icon: { glyph: "󱓧" } }
+  rofi: { icon: { glyph: "" } }
+  wlogout: { icon: { glyph: "" } }
+  cava: { icon: { glyph: "󰎈" } }
+  alacritty: { icon: { glyph: "󰞯" } }
+  fastfetch: { icon: { glyph: "⟁" } }
+  .pk10k.zsh: { icon: { glyph: "" } }
+  lua: { icon: { glyph: "" } }
+  snippets: { icon: { glyph: "" } }
+  core: { icon: { glyph: "" } }
+  custom: { icon: { glyph: "" } }
+  plugins: { icon: { glyph: "" } }
+  configs: { icon: { glyph: "󱁿" } }
+  scripts: { icon: { glyph: "󰨊" } }
+  .ssh: { icon: { glyph: "" } }
+  ssh-keys: { icon: { glyph: "" } }
+  spotify: { icon: { glyph: "" } }
+  todo.md: { icon: { glyph: "" } }
+  TODO.md: { icon: { glyph: "" } }
+  .wakatime: { icon: { glyph: "" } }
+  .gemini: { icon: { glyph: "" } }
+  .figlet: { icon: { glyph: "" } }
+  lazygit: { icon: { glyph: "" } }
+  .n8n: { icon: { glyph: "" } }
+  usr: { icon: { glyph: "" } }
+  opencode: { icon: { glyph: "" } }
+  btop: { icon: { glyph: "" } }
+  wakafetch: { icon: { glyph: "" } }
+  movies: { icon: { glyph: "" } }
+  others: { icon: { glyph: "" } }
+  yazi: { icon: { glyph: "󱧶" } }
+  nvim: { icon: { glyph: "" } }
+  eza: { icon: { glyph: "" } }
+  bluetooth: { icon: { glyph: "" } }
+  quickshell-bluetooth: { icon: { glyph: "" } }
+  quickshell-controlcenter: { icon: { glyph: "󰌏" } }
+  quickshell-osd: { icon: { glyph: "" } }
+  quickshell-powerprofile: { icon: { glyph: "󰠠" } }
+  quickshell-notify: { icon: { glyph: "󰎟" } }
+  styles: { icon: { glyph: "" } }
+  runs: { icon: { glyph: "󱑤" } }
 
 extensions:
-  md: {icon: {glyph: "", style: {foreground: Yellow}}, filename: {foreground: Yellow, is_underline: true}}
-
+  md: { icon: { glyph: "", style: { foreground: Yellow } }, filename: { foreground: Yellow, is_underline: true } }

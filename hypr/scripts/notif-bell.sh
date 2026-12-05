@@ -11,29 +11,29 @@ dnd=$(qs ipc -p "$NOTIFY_PATH" prop get notifs dnd 2>/dev/null)
 # QuickShell can print "No running instances..." to stdout.
 # Only accept the values we actually expect.
 if [[ "$count" =~ ^[0-9]+$ ]]; then
-    :
+  :
 else
-    count=0
+  count=0
 fi
 
 if [[ "$dnd" == "true" ]]; then
-    dnd=true
+  dnd=true
 else
-    dnd=false
+  dnd=false
 fi
 
 if [ "$dnd" = true ]; then
-    icon=""
-    tooltip="Do Not Disturb is ON"
+  icon=""
+  tooltip="Do Not Disturb is ON"
 elif [ "$count" -eq 0 ]; then
-    icon=""
-    tooltip="No notifications"
+  icon=""
+  tooltip="No notifications"
 else
-    plural=""
-    [ "$count" -ne 1 ] && plural="s"
+  plural=""
+  [ "$count" -ne 1 ] && plural="s"
 
-    icon=""
-    tooltip="You have $count notification$plural"
+  icon=""
+  tooltip="You have $count notification$plural"
 fi
 
 # Generate valid JSON.

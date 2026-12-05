@@ -54,23 +54,23 @@ QtObject {
     // Material 3 Typography Scale
     readonly property var typography: QtObject {
         property string family: "Inter"
-        
+
         readonly property var displayLarge: QtObject { property int size: 57; property int weight: Font.Normal }
         readonly property var displayMedium: QtObject { property int size: 45; property int weight: Font.Normal }
         readonly property var displaySmall: QtObject { property int size: 36; property int weight: Font.Normal }
-        
+
         readonly property var headlineLarge: QtObject { property int size: 32; property int weight: Font.Normal }
         readonly property var headlineMedium: QtObject { property int size: 28; property int weight: Font.Normal }
         readonly property var headlineSmall: QtObject { property int size: 24; property int weight: Font.Normal }
-        
+
         readonly property var titleLarge: QtObject { property int size: 22; property int weight: Font.Normal }
         readonly property var titleMedium: QtObject { property int size: 16; property int weight: Font.Medium }
         readonly property var titleSmall: QtObject { property int size: 14; property int weight: Font.Medium }
-        
+
         readonly property var labelLarge: QtObject { property int size: 14; property int weight: Font.Medium }
         readonly property var labelMedium: QtObject { property int size: 12; property int weight: Font.Medium }
         readonly property var labelSmall: QtObject { property int size: 11; property int weight: Font.Medium }
-        
+
         readonly property var bodyLarge: QtObject { property int size: 16; property int weight: Font.Normal }
         readonly property var bodyMedium: QtObject { property int size: 14; property int weight: Font.Normal }
         readonly property var bodySmall: QtObject { property int size: 12; property int weight: Font.Normal }
@@ -95,7 +95,7 @@ QtObject {
             property var springGentle: [0.22, 1.0, 0.36, 1.0]
             property var springExpressive: [0.34, 1.56, 0.64, 1.0]
         }
-        
+
         readonly property var easing: QtObject {
             property int standard: Easing.OutCubic
             property int emphasized: Easing.OutCubic

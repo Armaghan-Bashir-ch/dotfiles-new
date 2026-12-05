@@ -76,7 +76,7 @@ query() {
     echo "GPUINFO_NVIDIA_ENABLE=1 # Using nouveau an open-source nvidia driver" >>"${gpuinfo_file}"
   elif command -v nvidia-smi &>/dev/null; then
     GPUINFO_NVIDIA_GPU=$(nvidia-smi --query-gpu=gpu_name --format=csv,noheader,nounits | head -n 1)
-    if [[ -n "${GPUINFO_NVIDIA_GPU}" ]]; then                             # Check for NVIDIA GPU
+    if [[ -n "${GPUINFO_NVIDIA_GPU}" ]]; then # Check for NVIDIA GPU
       if [[ "${GPUINFO_NVIDIA_GPU}" == *"NVIDIA-SMI has failed"* ]]; then #? Second Layer for dGPU
         echo "GPUINFO_NVIDIA_ENABLE=0 # NVIDIA-SMI has failed" >>"${gpuinfo_file}"
       else

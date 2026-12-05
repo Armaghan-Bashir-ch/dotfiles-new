@@ -11,22 +11,22 @@ M.mappings = require("custom.mappings")
 --NOTE: Custamizes the statusline
 
 M.ui = {
-    theme = "tokyonight",
-    transparency = true,
+	theme = "tokyonight",
+	transparency = true,
 
-    statusline = {
-        theme = "default",
-        separator_style = "round",
-        overriden_modules = nil,
-    },
-    tabufline = {
-        enabled = false, -- disable NvChad's tab thingi at the top
-    },
-    telescope = {
-        style = "bordered",
-    },
+	statusline = {
+		theme = "default",
+		separator_style = "round",
+		overriden_modules = nil,
+	},
+	tabufline = {
+		enabled = false, -- disable NvChad's tab thingi at the top
+	},
+	telescope = {
+		style = "bordered",
+	},
 
-    --NOTE: Hides the file tabs at the top
+	--NOTE: Hides the file tabs at the top
 }
 
 local custom_ui = require("custom.ui")

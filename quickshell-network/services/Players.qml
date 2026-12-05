@@ -9,21 +9,21 @@ Singleton {
     id: root
 
     readonly property var list: Mpris.players.values
-    
+
     // Consumer visibility control - set to false to pause polling when UI is hidden
     property bool visible: true
-    
+
     property var active: null
-    
+
     // React to MPRIS player changes via Connections (event-driven)
     Connections {
         target: Mpris.players
-        
+
         function onValuesChanged() {
             root.updateActivePlayer()
         }
     }
-    
+
     function updateActivePlayer() {
         var newActive = null
         // Find the first playing player
@@ -38,9 +38,9 @@ Singleton {
             active = newActive
         }
     }
-    
+
     Component.onCompleted: updateActivePlayer()
-    
+
     // Fallback timer for edge cases (only runs when visible)
     Timer {
         interval: 2000  // Increased from 1000ms since we have event-driven updates

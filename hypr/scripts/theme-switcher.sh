@@ -11,116 +11,116 @@ WALLPAPER_PATH=$(awww query 2>/dev/null | grep -oP 'image: \K.*')
 [ -z "$WALLPAPER_PATH" ] && WALLPAPER_PATH=$(swww query 2>/dev/null | grep -oP 'image: \K.*')
 
 if [ -z "$WALLPAPER_PATH" ]; then
-    notify-send "Theme Switcher" "No wallpaper set, using default theme"
-    THEME="Catppuccin-Mocha"
+  notify-send "Theme Switcher" "No wallpaper set, using default theme"
+  THEME="Catppuccin-Mocha"
 else
-    # Extract theme from directory name
-    THEME_DIR=$(dirname "$WALLPAPER_PATH")
-    THEME=$(basename "$THEME_DIR")
-    WALLPAPER_NAME=$(basename "$WALLPAPER_PATH")
+  # Extract theme from directory name
+  THEME_DIR=$(dirname "$WALLPAPER_PATH")
+  THEME=$(basename "$THEME_DIR")
+  WALLPAPER_NAME=$(basename "$WALLPAPER_PATH")
 
-    # Validate theme
-    VALID_THEMES=(
-        "Catppuccin-Latte"
-        "Catppuccin-Mocha"
-        "Decay-Green"
-        "Frosted-Glass"
-        "Gruvbox-Retro"
-        "Material-Sakura"
-        "Nordic-Blue"
-        "Rose-Pine"
-        "Synth-Wave"
-        "Tokyo-Night"
+  # Validate theme
+  VALID_THEMES=(
+    "Catppuccin-Latte"
+    "Catppuccin-Mocha"
+    "Decay-Green"
+    "Frosted-Glass"
+    "Gruvbox-Retro"
+    "Material-Sakura"
+    "Nordic-Blue"
+    "Rose-Pine"
+    "Synth-Wave"
+    "Tokyo-Night"
+  )
+
+  if [[ ! " ${VALID_THEMES[@]} " =~ " ${THEME} " ]]; then
+    notify-send "Theme Switcher" "Invalid theme '$THEME', using default"
+    THEME="Catppuccin-Mocha"
+  fi
+
+  # Select waybar theme based on specific wallpapers
+  WAYBAR_THEME="$THEME"
+
+  case "$THEME" in
+  "Catppuccin-Latte")
+    WAYBAR_THEME="Catppuccin-Latte"
+    ;;
+  "Catppuccin-Mocha")
+    WAYBAR_THEME="Catppuccin-Mocha"
+    ;;
+  "Tokyo-Night")
+    if [ "$WALLPAPER_NAME" = "Night-Cafe.jpg" ]; then
+      VARIANTS=("Tokyo-Future" "Tokyo-Moon" "Tokyo-Storm")
+      WAYBAR_THEME="${VARIANTS[$((RANDOM % 3))]}"
+    else
+      WAYBAR_THEME="Tokyo-Day"
+    fi
+    ;;
+  "Gruvbox-Retro")
+    LIGHT_WALLPAPERS=(
+      "Morning-StreetView.png"
+      "ChillBedroom-Cyan.png"
+      "PrettyGreen-Town.jpg"
+      "Town-in-Progress.jpg"
     )
 
-    if [[ ! " ${VALID_THEMES[@]} " =~ " ${THEME} " ]]; then
-        notify-send "Theme Switcher" "Invalid theme '$THEME', using default"
-        THEME="Catppuccin-Mocha"
+    if [[ " ${LIGHT_WALLPAPERS[@]} " =~ " ${WALLPAPER_NAME} " ]]; then
+      WAYBAR_THEME="Gruvbox-Light"
+    else
+      VARIANTS=("Gruvbox-Dark" "Gruvbox-Retro")
+      WAYBAR_THEME="${VARIANTS[$((RANDOM % 2))]}"
     fi
+    ;;
+  "Rose-Pine")
+    LIGHT_WALLPAPERS=(
+      "SunSet-AnimatedForest.png"
+      "Japanese-WavesFlow.jpg"
+      "Warm-Setup.jpeg"
+      "Reflected-Ocean.jpg"
+    )
 
-    # Select waybar theme based on specific wallpapers
+    if [[ " ${LIGHT_WALLPAPERS[@]} " =~ " ${WALLPAPER_NAME} " ]]; then
+      WAYBAR_THEME="Rose-Pine-Dawn"
+    else
+      VARIANTS=("Rose-Pine" "Rose-Pine-Moon")
+      WAYBAR_THEME="${VARIANTS[$((RANDOM % 2))]}"
+    fi
+    ;;
+  *)
     WAYBAR_THEME="$THEME"
+    ;;
+  esac
 
-    case "$THEME" in
-    "Catppuccin-Latte")
-        WAYBAR_THEME="Catppuccin-Latte"
-        ;;
-    "Catppuccin-Mocha")
-        WAYBAR_THEME="Catppuccin-Mocha"
-        ;;
-    "Tokyo-Night")
-        if [ "$WALLPAPER_NAME" = "Night-Cafe.jpg" ]; then
-            VARIANTS=("Tokyo-Future" "Tokyo-Moon" "Tokyo-Storm")
-            WAYBAR_THEME="${VARIANTS[$((RANDOM % 3))]}"
-        else
-            WAYBAR_THEME="Tokyo-Day"
-        fi
-        ;;
-    "Gruvbox-Retro")
-        LIGHT_WALLPAPERS=(
-            "Morning-StreetView.png"
-            "ChillBedroom-Cyan.png"
-            "PrettyGreen-Town.jpg"
-            "Town-in-Progress.jpg"
-        )
+  # Set ghostty theme to match waybar, converting dashes to spaces
+  GHOSTTY_THEME=$(echo "$WAYBAR_THEME" | tr '-' ' ')
 
-        if [[ " ${LIGHT_WALLPAPERS[@]} " =~ " ${WALLPAPER_NAME} " ]]; then
-            WAYBAR_THEME="Gruvbox-Light"
-        else
-            VARIANTS=("Gruvbox-Dark" "Gruvbox-Retro")
-            WAYBAR_THEME="${VARIANTS[$((RANDOM % 2))]}"
-        fi
-        ;;
-    "Rose-Pine")
-        LIGHT_WALLPAPERS=(
-            "SunSet-AnimatedForest.png"
-            "Japanese-WavesFlow.jpg"
-            "Warm-Setup.jpeg"
-            "Reflected-Ocean.jpg"
-        )
+  # Update waybar style.css
+  WAYBAR_STYLE="$HOME/.config/waybar/style.css"
+  sed -i "s|@import \"themes/.*\.css\";|@import \"themes/$WAYBAR_THEME.css\";|" "$WAYBAR_STYLE"
 
-        if [[ " ${LIGHT_WALLPAPERS[@]} " =~ " ${WALLPAPER_NAME} " ]]; then
-            WAYBAR_THEME="Rose-Pine-Dawn"
-        else
-            VARIANTS=("Rose-Pine" "Rose-Pine-Moon")
-            WAYBAR_THEME="${VARIANTS[$((RANDOM % 2))]}"
-        fi
-        ;;
-    *)
-        WAYBAR_THEME="$THEME"
-        ;;
-    esac
+  # Update wlogout style.css
+  WLOGOUT_STYLE="$HOME/.config/wlogout/style.css"
+  sed -i "s|@import \"/home/armaghan/.config/waybar/themes/.*\.css\";|@import \"/home/armaghan/.config/waybar/themes/$WAYBAR_THEME.css\";|" "$WLOGOUT_STYLE"
 
-    # Set ghostty theme to match waybar, converting dashes to spaces
-    GHOSTTY_THEME=$(echo "$WAYBAR_THEME" | tr '-' ' ')
+  # Update ghostty config
+  GHOSTTY_CONFIG="$HOME/.config/ghostty/config"
+  sed -i "s|^theme = .*|theme = $GHOSTTY_THEME|" "$GHOSTTY_CONFIG"
 
-    # Update waybar style.css
-    WAYBAR_STYLE="$HOME/.config/waybar/style.css"
-    sed -i "s|@import \"themes/.*\.css\";|@import \"themes/$WAYBAR_THEME.css\";|" "$WAYBAR_STYLE"
+  # Reload waybar
+  pkill -SIGUSR2 waybar
 
-    # Update wlogout style.css
-    WLOGOUT_STYLE="$HOME/.config/wlogout/style.css"
-    sed -i "s|@import \"/home/armaghan/.config/waybar/themes/.*\.css\";|@import \"/home/armaghan/.config/waybar/themes/$WAYBAR_THEME.css\";|" "$WLOGOUT_STYLE"
+  # Reload ghostty config if theme changed
+  if [ "$THEME" != "$CURRENT_THEME" ]; then
+    pkill -USR2 ghostty >/dev/null 2>&1 &
+    disown
+  fi
 
-    # Update ghostty config
-    GHOSTTY_CONFIG="$HOME/.config/ghostty/config"
-    sed -i "s|^theme = .*|theme = $GHOSTTY_THEME|" "$GHOSTTY_CONFIG"
+  # Send notification through Quickshell notification system
+  notify-send \
+    -h string:image-path:"$WALLPAPER_PATH" \
+    "Theme Switcher" \
+    "Switched to $THEME theme"
 
-    # Reload waybar
-    pkill -SIGUSR2 waybar
-
-    # Reload ghostty config if theme changed
-    if [ "$THEME" != "$CURRENT_THEME" ]; then
-        pkill -USR2 ghostty >/dev/null 2>&1 &
-        disown
-    fi
-
-    # Send notification through Quickshell notification system
-    notify-send \
-        -h string:image-path:"$WALLPAPER_PATH" \
-        "Theme Switcher" \
-        "Switched to $THEME theme"
-
-    # Save current theme for other scripts
-    echo "$THEME" >~/.config/hypr/current_theme.txt
+  # Save current theme for other scripts
+  echo "$THEME" >~/.config/hypr/current_theme.txt
 fi

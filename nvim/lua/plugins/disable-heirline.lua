@@ -1,6 +1,6 @@
 return {
-  {
-    "rebelot/heirline.nvim",
-    enabled = false,
-  },
+	{
+		"rebelot/heirline.nvim",
+		enabled = false,
+	},
 }

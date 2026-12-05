@@ -10,7 +10,7 @@ import "modules"
 
 ShellRoot {
     id: root
-    
+
     readonly property var pywal: QsServices.Pywal
 
     // OSD overlays (volume and brightness)

@@ -1,4 +1,4 @@
-	local options = {
+local options = {
 	ensure_installed = {
 		"lua",
 		"vim",

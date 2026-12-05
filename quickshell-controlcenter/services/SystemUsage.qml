@@ -7,10 +7,10 @@ import "." as QsServices
 
 Singleton {
     id: root
-    
+
     // Consumer visibility control - set to false to pause polling when UI is hidden
     property bool active: true
-    
+
     property real cpuPerc: 0
     property real memUsed: 0
     property real memTotal: 1
@@ -18,7 +18,7 @@ Singleton {
     property real diskUsed: 0
     property real diskTotal: 1
     readonly property real diskPerc: diskTotal > 0 ? diskUsed / diskTotal : 0
-    
+
     // Network speed tracking
     property real downloadSpeed: 0  // bytes per second
     property real uploadSpeed: 0    // bytes per second
@@ -26,7 +26,7 @@ Singleton {
     property real lastTxBytes: 0
     property real lastNetTime: 0
     property var networkHistory: []  // Array of {download, upload} for graphing
-    
+
     // GPU monitoring
     property bool hasGpu: false
     property string gpuType: "none"  // "nvidia", "amd", "intel", "none"
@@ -35,13 +35,13 @@ Singleton {
     property real gpuMemUsed: 0      // MB
     property real gpuMemTotal: 0     // MB
     readonly property real gpuMemPerc: gpuMemTotal > 0 ? gpuMemUsed / gpuMemTotal : 0
-    
+
     // Top processes
     property var topProcesses: []    // [{name, cpu, pid}, ...]
-    
+
     property real lastCpuIdle: 0
     property real lastCpuTotal: 0
-    
+
     Component.onCompleted: {
         detectGpu()
         updateTimer.start()
@@ -49,23 +49,23 @@ Singleton {
         updateDisk()
         updateTopProcesses()
     }
-    
+
     function detectGpu() {
         gpuDetectProc.running = true
     }
-    
+
     function updateSysStats() {
         if (!sysStatsProcess.running)
             sysStatsProcess.running = true
     }
-    
+
     function updateDisk() {
         diskProcess.running = true
     }
-    
+
     function updateGpu() {
         if (!hasGpu) return
-        
+
         if (gpuType === "nvidia") {
             nvidiaGpuProc.running = true
         } else if (gpuType === "amd") {
@@ -74,11 +74,11 @@ Singleton {
             intelGpuProc.running = true
         }
     }
-    
+
     function updateTopProcesses() {
         topProcessesProc.running = true
     }
-    
+
     function formatBytes(bytes) {
         const gb = bytes / (1024 ** 3)
         if (gb >= 1) return { value: gb, unit: "GB" }
@@ -87,7 +87,7 @@ Singleton {
         const kb = bytes / 1024
         return { value: kb, unit: "KB" }
     }
-    
+
     // Combined CPU, memory, and network read (shared /proc sources)
     Process {
         id: sysStatsProcess
@@ -167,7 +167,7 @@ Singleton {
         id: diskProcess
         command: ["/bin/sh", "-c", "df -B1 / | tail -1"]
         running: false
-        
+
         stdout: SplitParser {
             onRead: data => {
                 const parts = data.trim().split(/\s+/)
@@ -178,13 +178,13 @@ Singleton {
             }
         }
     }
-    
+
     // GPU Detection
     Process {
         id: gpuDetectProc
         command: ["/bin/sh", "-c", "if command -v nvidia-smi >/dev/null 2>&1; then echo 'nvidia'; elif command -v radeontop >/dev/null 2>&1; then echo 'amd'; elif [ -d /sys/class/drm/card0/device/drm/card0 ]; then echo 'intel'; else echo 'none'; fi"]
         running: false
-        
+
         stdout: SplitParser {
             onRead: data => {
                 const type = data.trim()
@@ -197,13 +197,13 @@ Singleton {
             }
         }
     }
-    
+
     // NVIDIA GPU monitoring
     Process {
         id: nvidiaGpuProc
         command: ["/bin/sh", "-c", "nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total --format=csv,noheader,nounits"]
         running: false
-        
+
         stdout: SplitParser {
             onRead: data => {
                 const parts = data.trim().split(',').map(x => x.trim())
@@ -216,13 +216,13 @@ Singleton {
             }
         }
     }
-    
+
     // AMD GPU monitoring (using radeontop)
     Process {
         id: amdGpuProc
         command: ["/bin/sh", "-c", "radeontop -d - -l 1 2>/dev/null | grep -oP 'gpu \\K[0-9.]+' | head -1"]
         running: false
-        
+
         stdout: SplitParser {
             onRead: data => {
                 gpuUsage = parseFloat(data.trim())
@@ -231,25 +231,25 @@ Singleton {
             }
         }
     }
-    
+
     Process {
         id: amdTempProc
         command: ["/bin/sh", "-c", "cat /sys/class/hwmon/hwmon*/temp1_input 2>/dev/null | head -1"]
         running: false
-        
+
         stdout: SplitParser {
             onRead: data => {
                 gpuTemp = parseInt(data.trim()) / 1000  // millidegrees to degrees
             }
         }
     }
-    
+
     // Intel GPU monitoring (basic via sysfs)
     Process {
         id: intelGpuProc
         command: ["/bin/sh", "-c", "cat /sys/class/drm/card0/device/drm/card0/gt_cur_freq_mhz 2>/dev/null || echo '0'"]
         running: false
-        
+
         stdout: SplitParser {
             onRead: data => {
                 // Intel doesn't expose usage easily, estimate from frequency
@@ -258,13 +258,13 @@ Singleton {
             }
         }
     }
-    
+
     // Top CPU-consuming processes
     Process {
         id: topProcessesProc
         command: ["/bin/sh", "-c", "ps aux --sort=-%cpu | head -6 | tail -5 | awk '{print $11\"|\"$3\"|\"$2}'"]
         running: false
-        
+
         stdout: SplitParser {
             onRead: data => {
                 const lines = data.trim().split('\n').filter(l => l.length > 0)
@@ -279,7 +279,7 @@ Singleton {
             }
         }
     }
-    
+
     // Update timer - optimized with staggered updates
     // Only runs when active (controlled by consumer visibility)
     Timer {
@@ -288,25 +288,25 @@ Singleton {
         repeat: true
         running: root.active  // Pause when no consumer is visible
         triggeredOnStart: true  // Immediate first read
-        
+
         property int tickCount: 0
-        
+
         onTriggered: {
             tickCount++
-            
+
             // Update CPU, Memory, Network every tick (2s)
             updateSysStats()
-            
+
             // Update Disk less frequently (every 10s)
             if (tickCount % 5 === 0) {
                 updateDisk()
             }
-            
+
             // Update GPU moderately (every 4s)
             if (tickCount % 2 === 0) {
                 updateGpu()
             }
-            
+
             // Update top processes less frequently (every 6s)
             if (tickCount % 3 === 0) {
                 updateTopProcesses()

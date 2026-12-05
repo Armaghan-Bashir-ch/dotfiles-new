@@ -5,29 +5,29 @@ import "../../../services" as QsServices
 
 Item {
     id: root
-    
+
     readonly property var notifs: QsServices.Notifs
     readonly property var pywal: QsServices.Pywal
-    
+
     // Wait for pywal to load before showing content
     readonly property bool pywalLoaded: pywal && pywal.foreground !== undefined
-    
+
     // Safe color accessors with fallbacks
     readonly property color textColor: pywalLoaded ? pywal.foreground : "#ffffff"
     readonly property color accentColor: pywalLoaded ? pywal.color4 : "#a6e3a1"
     readonly property color urgentColor: pywalLoaded ? pywal.color1 : "#f38ba8"
     readonly property color surfaceColor: pywalLoaded ? pywal.background : "#1e1e2e"
-    
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 20
         spacing: 16
-        
+
         // Header with title and actions
         RowLayout {
             Layout.fillWidth: true
             spacing: 4
-            
+
             Text {
                 text: "Notifications"
                 font.pixelSize: 20
@@ -35,14 +35,14 @@ Item {
                 color: root.textColor
                 Layout.fillWidth: true
             }
-            
+
             // DND Toggle
             Rectangle {
                 width: 36
                 height: 36
                 radius: 18
                 color: notifs.dnd ? root.accentColor : Qt.rgba(1, 1, 1, 0.1)
-                
+
                 Text {
                     anchors.centerIn: parent
                     text: notifs.dnd ? "󰂛" : "󰂚"
@@ -50,18 +50,18 @@ Item {
                     font.pixelSize: 18
                     color: notifs.dnd ? "#000000" : root.textColor
                 }
-                
+
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: notifs.toggleDnd()
                 }
-                
+
                 Behavior on color {
                     ColorAnimation { duration: 200 }
                 }
             }
-            
+
             // Clear All Button
             Rectangle {
                 width: 36
@@ -69,7 +69,7 @@ Item {
                 radius: 18
                 color: Qt.rgba(1, 1, 1, 0.1)
                 visible: (notifs.recentNotifications?.length ?? 0) > 0
-                
+
                 Text {
                     anchors.centerIn: parent
                     text: "󰎟"
@@ -77,7 +77,7 @@ Item {
                     font.pixelSize: 18
                     color: root.textColor
                 }
-                
+
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
@@ -88,92 +88,92 @@ Item {
                 }
             }
         }
-        
+
         // Notifications List
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             color: Qt.rgba(0, 0, 0, 0.2)
             radius: 12
-            
+
             ListView {
                 id: notificationsList
-                
+
                 anchors.fill: parent
                 anchors.margins: 8
                 spacing: 8
                 clip: true
-                
+
                 model: notifs.recentNotifications ?? []
-                
+
                 // Empty state
                 Text {
                     anchors.centerIn: parent
                     visible: notificationsList.count === 0
                     text: notifs.dnd ? "Do Not Disturb is enabled\n󰂛" : "No notifications\n󰂚"
                     font.pixelSize: 16
-                    color: Qt.rgba(root.textColor.r, 
-                                   root.textColor.g, 
+                    color: Qt.rgba(root.textColor.r,
+                                   root.textColor.g,
                                    root.textColor.b, 0.5)
                     horizontalAlignment: Text.AlignHCenter
                     lineHeight: 1.4
                 }
-                
+
                 delegate: Rectangle {
                     id: notifItem
-                    
+
                     required property var modelData
-                    
+
                     width: notificationsList.width
                     height: contentColumn.height + 16
                     radius: 10
-                    color: modelData.urgency === 2 ? 
+                    color: modelData.urgency === 2 ?
                            Qt.rgba(root.urgentColor.r,
                                   root.urgentColor.g,
                                   root.urgentColor.b, 0.2) :
                            Qt.rgba(1, 1, 1, 0.05)
-                    
+
                     // Slightly dimmed if closed (viewed)
                     opacity: modelData.closed ? 0.5 : 1.0
-                    
+
                     // Border for unread notifications
                     border.width: modelData.closed ? 0 : 1
-                    border.color: Qt.rgba(root.accentColor.r, 
-                                         root.accentColor.g, 
+                    border.color: Qt.rgba(root.accentColor.r,
+                                         root.accentColor.g,
                                          root.accentColor.b, 0.3)
-                    
+
                     // Hover effect
                     Rectangle {
                         anchors.fill: parent
                         radius: parent.radius
                         color: Qt.rgba(1, 1, 1, 0.05)
                         opacity: notifMouseArea.containsMouse ? 1 : 0
-                        
+
                         Behavior on opacity {
                             NumberAnimation { duration: 150 }
                         }
                     }
-                    
+
                     MouseArea {
                         id: notifMouseArea
                         anchors.fill: parent
                         hoverEnabled: true
                     }
-                    
+
                     ColumnLayout {
                         id: contentColumn
-                        
+
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: parent.top
                         anchors.margins: 12
                         spacing: 8
-                        
+
                         // Header: App icon, name, time, close button
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-                            
+
                             // App Icon
                             Rectangle {
                                 width: 24
@@ -181,7 +181,7 @@ Item {
                                 radius: 6
                                 color: Qt.rgba(1, 1, 1, 0.1)
                                 visible: modelData.appIcon.length > 0
-                                
+
                                 Image {
                                     anchors.centerIn: parent
                                     width: 16
@@ -190,7 +190,7 @@ Item {
                                     fillMode: Image.PreserveAspectFit
                                 }
                             }
-                            
+
                             // App Name
                             Text {
                                 text: modelData.appName || "Application"
@@ -199,9 +199,9 @@ Item {
                                 color: root.textColor
                                 opacity: 0.7
                             }
-                            
+
                             Item { Layout.fillWidth: true }
-                            
+
                             // Timestamp
                             Text {
                                 text: modelData.timeString
@@ -209,15 +209,15 @@ Item {
                                 color: root.textColor
                                 opacity: 0.5
                             }
-                            
+
                             // Close button
                             Rectangle {
                                 width: 24
                                 height: 24
                                 radius: 12
-                                color: closeMouseArea.containsMouse ? 
+                                color: closeMouseArea.containsMouse ?
                                        Qt.rgba(1, 1, 1, 0.2) : "transparent"
-                                
+
                                 Text {
                                     anchors.centerIn: parent
                                     text: "󰅖"
@@ -225,7 +225,7 @@ Item {
                                     font.pixelSize: 14
                                     color: root.textColor
                                 }
-                                
+
                                 MouseArea {
                                     id: closeMouseArea
                                     anchors.fill: parent
@@ -236,13 +236,13 @@ Item {
                                         notifs.deleteNotification(modelData)
                                     }
                                 }
-                                
+
                                 Behavior on color {
                                     ColorAnimation { duration: 150 }
                                 }
                             }
                         }
-                        
+
                         // Summary
                         Text {
                             Layout.fillWidth: true
@@ -254,7 +254,7 @@ Item {
                             maximumLineCount: 2
                             elide: Text.ElideRight
                         }
-                        
+
                         // Body
                         Text {
                             Layout.fillWidth: true
@@ -267,7 +267,7 @@ Item {
                             elide: Text.ElideRight
                             visible: modelData.body.length > 0
                         }
-                        
+
                         // Image
                         Rectangle {
                             Layout.fillWidth: true
@@ -276,23 +276,23 @@ Item {
                             clip: true
                             visible: modelData.image.length > 0
                             color: "transparent"
-                            
+
                             Image {
                                 anchors.fill: parent
                                 source: modelData.image
                                 fillMode: Image.PreserveAspectCrop
                             }
                         }
-                        
+
                         // Actions
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
                             visible: modelData.actions && modelData.actions.length > 0
-                            
+
                             Repeater {
                                 model: modelData.actions || []
-                                
+
                                 Rectangle {
                                     width: actionText.width + 16
                                     height: 28
@@ -300,7 +300,7 @@ Item {
                                     color: actionMouseArea.containsMouse ?
                                            root.accentColor :
                                            Qt.rgba(1, 1, 1, 0.1)
-                                    
+
                                     Text {
                                         id: actionText
                                         anchors.centerIn: parent
@@ -310,7 +310,7 @@ Item {
                                         color: actionMouseArea.containsMouse ?
                                                "#000000" : root.textColor
                                     }
-                                    
+
                                     MouseArea {
                                         id: actionMouseArea
                                         anchors.fill: parent
@@ -321,7 +321,7 @@ Item {
                                             notifItem.modelData.close();
                                         }
                                     }
-                                    
+
                                     Behavior on color {
                                         ColorAnimation { duration: 150 }
                                     }
@@ -332,7 +332,7 @@ Item {
                 }
             }
         }
-        
+
         // DND Status Text
         Text {
             Layout.fillWidth: true

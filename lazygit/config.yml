@@ -1,42 +1,42 @@
 customCommands:
-  - key: ';'
-    context: 'global'
-    command: '/home/armaghan/.lazygit-commit.sh'
+  - key: ";"
+    context: "global"
+    command: "/home/armaghan/.lazygit-commit.sh"
     output: terminal
-    description: 'Quick add, commit, push'
+    description: "Quick add, commit, push"
 
 gui:
   theme:
     activeBorderColor:
-      - '#b85a3a'
+      - "#b85a3a"
       - bold
     inactiveBorderColor:
-      - '#444444'
+      - "#444444"
     optionsTextColor:
-      - '#b85a3a'
+      - "#b85a3a"
     selectedLineBgColor:
-      - '#2a2a4e'
+      - "#2a2a4e"
     inactiveViewSelectedLineBgColor:
       - bold
     cherryPickedCommitBgColor:
-      - '#ffaa00'
+      - "#ffaa00"
     cherryPickedCommitFgColor:
-      - '#ffffff'
+      - "#ffffff"
     markedBaseCommitFgColor:
-      - '#b85a3a'
+      - "#b85a3a"
     markedBaseCommitBgColor:
-      - '#2a2a4e'
+      - "#2a2a4e"
     unstagedChangesColor:
-      - '#ff4444'
+      - "#ff4444"
     defaultFgColor:
-      - '#c0c0c0'
+      - "#c0c0c0"
     searchingActiveBorderColor:
-      - '#ff0088'
+      - "#ff0088"
       - bold
   skipDiscardChangeWarning: false
 
 authorColors:
-  '*': '#b4befe'
+  "*": "#b4befe"
 
 os:
   editor: true

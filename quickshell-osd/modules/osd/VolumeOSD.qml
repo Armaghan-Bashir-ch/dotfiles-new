@@ -28,7 +28,7 @@ PanelWindow {
     anchors {
         bottom: true
     }
-    
+
     margins {
         bottom: 40
     }

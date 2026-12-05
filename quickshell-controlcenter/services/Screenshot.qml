@@ -9,7 +9,7 @@ import "." as QsServices
 // Screenshot/Screen Recording Service
 Singleton {
     id: root
-    
+
     property bool isRecording: false
     property string lastScreenshotPath: ""
     property string lastRecordingPath: ""
@@ -17,23 +17,23 @@ Singleton {
 
     property string _slurpGeometry: ""
     property string _windowGeomText: ""
-    
+
     Component.onCompleted: {
         // Create screenshots directory if it doesn't exist
         mkdirProc.running = true
     }
-    
+
     Process {
         id: mkdirProc
         command: ["mkdir", "-p", root.screenshotsDir]
     }
-    
+
     function takeScreenshot(mode: string) {
         // mode: "screen", "window", "region"
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
         const filename = `screenshot-${timestamp}.png`
         const filepath = `${screenshotsDir}/${filename}`
-        
+
         if (mode === "region") {
             // For region selection, use slurp to get geometry then grim to capture
             slurpProc.exec(["slurp"])
@@ -47,7 +47,7 @@ Singleton {
             windowGeomProc.exec(["sh", "-c", "hyprctl activewindow -j | jq -r '.at[0],.at[1],.size[0],.size[1]' | paste -sd ' '"])
         }
     }
-    
+
     // Get region geometry with slurp
     Process {
         id: slurpProc
@@ -75,7 +75,7 @@ Singleton {
             root.lastScreenshotPath = filepath
         }
     }
-    
+
     // Get active window geometry
     Process {
         id: windowGeomProc
@@ -110,17 +110,17 @@ Singleton {
             root.lastScreenshotPath = filepath
         }
     }
-    
+
     Process {
         id: screenshotProc
         onExited: code => {
             if (code === 0) {
                 QsServices.Logger.info("Screenshot", `Saved: ${root.lastScreenshotPath}`)
-                
+
                 // Copy to clipboard using wl-copy with shell redirection
                 var path = root.lastScreenshotPath
                 clipboardProc.exec(["sh", "-c", "wl-copy < \"$1\"", "sh", path])
-                
+
                 notifyProc.exec([
                     "notify-send",
                     "-i", root.lastScreenshotPath,
@@ -132,34 +132,34 @@ Singleton {
             }
         }
     }
-    
+
     Process {
         id: clipboardProc
     }
-    
+
     Process {
         id: notifyProc
     }
-    
+
     function startRecording() {
         if (isRecording) return
-        
+
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
         const filename = `recording-${timestamp}.mp4`
         const filepath = `${screenshotsDir}/${filename}`
         root.lastRecordingPath = filepath
-        
+
         recordProc.exec([
             "wf-recorder",
             "-f", filepath,
             "-c", "h264_vaapi",
             "-d", "/dev/dri/renderD128"
         ])
-        
+
         root.isRecording = true
         QsServices.Logger.info("Screenshot", "Recording started")
     }
-    
+
     Process {
         id: recordProc
         onExited: code => {
@@ -175,44 +175,44 @@ Singleton {
             }
         }
     }
-    
+
     function stopRecording() {
         if (!isRecording) return
-        
+
         stopRecordProc.running = true
         // isRecording will be set to false when the recording process finishes
     }
-    
+
     Process {
         id: stopRecordProc
         command: ["pkill", "-SIGINT", "wf-recorder"]
     }
-    
+
     function openScreenshotsFolder() {
         openProc.exec(["xdg-open", screenshotsDir])
     }
-    
+
     Process {
         id: openProc
     }
-    
+
     function copyLastScreenshot() {
         if (!lastScreenshotPath) return
 
         var path = lastScreenshotPath
         copyProc.exec(["sh", "-c", "wl-copy < \"$1\"", "sh", path])
     }
-    
+
     Process {
         id: copyProc
     }
-    
+
     function deleteLastScreenshot() {
         if (!lastScreenshotPath) return
-        
+
         deleteProc.exec(["rm", lastScreenshotPath])
     }
-    
+
     Process {
         id: deleteProc
         onExited: code => {

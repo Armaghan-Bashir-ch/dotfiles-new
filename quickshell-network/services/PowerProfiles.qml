@@ -8,20 +8,20 @@ import "." as QsServices
 // Power Profiles Service (power-profiles-daemon)
 Singleton {
     id: root
-    
+
     property string activeProfile: "balanced"  // performance, balanced, power-saver
     property var availableProfiles: ["performance", "balanced", "power-saver"]
     property bool isAvailable: false
-    
+
     Component.onCompleted: {
         checkAvailability()
         updateActiveProfile()
     }
-    
+
     function checkAvailability() {
         checkProc.running = true
     }
-    
+
     Process {
         id: checkProc
         command: ["which", "powerprofilesctl"]
@@ -33,12 +33,12 @@ Singleton {
             }
         }
     }
-    
+
     function updateActiveProfile() {
         if (!isAvailable) return
         getProc.running = true
     }
-    
+
     Process {
         id: getProc
         command: ["powerprofilesctl", "get"]
@@ -49,14 +49,14 @@ Singleton {
             }
         }
     }
-    
+
     function setProfile(profile: string) {
         if (!isAvailable) return
         if (!availableProfiles.includes(profile)) return
-        
+
         setProc.exec(["powerprofilesctl", "set", profile])
     }
-    
+
     Process {
         id: setProc
         onExited: code => {
@@ -65,7 +65,7 @@ Singleton {
             }
         }
     }
-    
+
     function getProfileIcon(profile: string): string {
         switch(profile) {
             case "performance": return "󰓅"  // rocket
@@ -74,7 +74,7 @@ Singleton {
             default: return "󰚥"
         }
     }
-    
+
     function getProfileLabel(profile: string): string {
         switch(profile) {
             case "performance": return "Performance"
@@ -83,7 +83,7 @@ Singleton {
             default: return profile
         }
     }
-    
+
     // Auto-update when dbus changes (poll every 5 seconds)
     Timer {
         interval: 5000

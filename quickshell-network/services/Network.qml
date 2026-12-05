@@ -12,14 +12,14 @@ Singleton {
     readonly property AccessPoint active: networks.find(n => n.active) ?? null
     property bool wifiEnabled: true
     readonly property bool scanning: rescanProc.running
-    
+
     // Convenience properties for Control Center
     readonly property bool connected: active !== null
     readonly property string ssid: active?.ssid ?? "Not Connected"
     readonly property int signalStrength: active?.strength ?? 0
-    
+
     property var savedNetworks: []
-    
+
     // Consumer visibility control - set to false to pause polling when UI is hidden
     property bool pollingActive: true
 
@@ -43,7 +43,7 @@ Singleton {
             QsServices.Logger.warn("Network", "Invalid SSID: empty")
             return
         }
-        
+
         // Check for dangerous characters that could be used for injection
         const dangerousChars = [";", "`", "$", "|", "&", "\n", "\r", "\\"]
         for (let i = 0; i < dangerousChars.length; i++) {
@@ -52,9 +52,9 @@ Singleton {
                 return
             }
         }
-        
+
         QsServices.Logger.info("Network", `Connecting to: ${ssid} ${password.length > 0 ? "(with password)" : "(saved)"}`)
-        
+
         if (password && password.length > 0) {
             // Connect to new network with password
             connectProc.exec(["nmcli", "dev", "wifi", "connect", ssid, "password", password]);
@@ -67,7 +67,7 @@ Singleton {
     function refreshSavedNetworks(): void {
         checkSavedProc.running = true;
     }
-    
+
     function isNetworkSaved(ssid: string): bool {
         return savedNetworks.includes(ssid);
     }
@@ -153,10 +153,10 @@ Singleton {
             onRead: getNetworks.running = true
         }
     }
-    
+
     Process {
         id: checkSavedProc
-        
+
         command: ["nmcli", "-g", "NAME", "connection", "show"]
         environment: ({
                 LANG: "C.UTF-8",
@@ -186,11 +186,11 @@ Singleton {
     }
 
     property var _prevSavedNetworks: []
-    
+
     Component.onCompleted: {
         refreshSavedNetworks();
     }
-    
+
     Timer {
         interval: 10000 // Update saved networks every 10 seconds
         running: root.pollingActive  // Pause when no consumer is visible

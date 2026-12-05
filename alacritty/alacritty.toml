@@ -9,7 +9,7 @@ bold_italic = { family = "JetBrainsMono Nerd Font", style = "Bold Italic" }
 # Opacity
 
 [window]
-opacity = 0.0 
+opacity = 0.0
 
 [colors]
 [colors.primary]

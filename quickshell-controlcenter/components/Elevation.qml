@@ -7,7 +7,7 @@ import QtQuick.Effects
 
 Item {
     id: root
-    
+
     // Elevation level (0-5)
     // 0: No shadow
     // 1: Low (cards, list items)
@@ -16,30 +16,30 @@ Item {
     // 4: Higher (modals, overlays)
     // 5: Maximum (navigation drawers)
     property int level: 1
-    
+
     // Shadow color (typically dark with opacity)
     property color shadowColor: Qt.rgba(0, 0, 0, 0.25)
-    
+
     // Target item to apply shadow to (optional - uses parent if not set)
     property Item target: parent
-    
+
     // Radius matching target (for proper shadow shape)
     property real radius: target?.radius ?? 0
-    
+
     // Elevation DP values per level
     readonly property var elevationDp: [0, 1, 3, 6, 8, 12]
-    
+
     // Current elevation in dp
     readonly property real dp: elevationDp[Math.min(Math.max(0, level), 5)]
-    
+
     // Computed shadow properties based on Material 3 guidelines
     readonly property real blur: Math.pow(dp * 5, 0.7)
     readonly property real spread: -dp * 0.3 + Math.pow(dp * 0.1, 2)
     readonly property real offsetY: dp / 2
-    
+
     anchors.fill: target
     z: -1
-    
+
     // Primary shadow (key light - sharper, offset)
     Rectangle {
         id: keyShadow
@@ -48,7 +48,7 @@ Item {
         radius: root.radius
         color: "transparent"
         visible: root.level > 0
-        
+
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -64,7 +64,7 @@ Item {
             shadowScale: 1.0 + (root.spread * 0.01)
         }
     }
-    
+
     // Ambient shadow (softer, no offset)
     Rectangle {
         id: ambientShadow
@@ -72,7 +72,7 @@ Item {
         radius: root.radius
         color: "transparent"
         visible: root.level > 0
-        
+
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -88,7 +88,7 @@ Item {
             shadowScale: 1.0 + (root.spread * 0.02)
         }
     }
-    
+
     // Animate elevation changes smoothly
     Behavior on level {
         NumberAnimation {

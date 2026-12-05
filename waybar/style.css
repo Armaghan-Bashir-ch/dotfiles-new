@@ -166,7 +166,10 @@ tooltip {
   border-radius: 0px;
   padding-left: 8px;
   padding-right: 8px;
-  transition: background-color 0.2s ease, color 0.2s ease, border-radius 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-radius 0.2s ease;
 }
 
 #custom-performance:hover {

@@ -11,10 +11,10 @@ Singleton {
     // Use a JS array so Array helpers (filter/slice/etc) work reliably.
     property var notifications: []
     readonly property var activeNotifications: notifications.filter(n => !!n && !n.closed)
-    
+
     // Maximum notifications to keep in memory (lowercase to comply with QML naming rules)
     readonly property int maxNotifications: 100
-    
+
     // Show all notifications from past 24 hours (including closed ones) - for notification center
     readonly property var recentNotifications: notifications.filter(n => {
         if (!n || !n.timestamp)
@@ -24,7 +24,7 @@ Singleton {
     }).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
     readonly property var unreadNotifications: recentNotifications.filter(n => !n.read)
     readonly property int unreadCount: unreadNotifications.length
-    
+
     // Group notifications by app for better UX
     readonly property var groupedNotifications: {
         const groups = {}
@@ -39,7 +39,7 @@ Singleton {
         }
         return groups
     }
-    
+
     // Get notification counts per app
     readonly property var notificationCounts: {
         const counts = {}
@@ -49,7 +49,7 @@ Singleton {
         }
         return counts
     }
-    
+
     property bool dnd: false
     property double lastReadAt: 0
 
@@ -59,14 +59,14 @@ Singleton {
         property alias lastReadAt: root.lastReadAt
         reloadableId: "notifications-state"
     }
-    
+
     // Cleanup timer to prevent memory leaks
     Timer {
         interval: 3600000  // Clean up every hour
         repeat: true
         running: true
         triggeredOnStart: false
-        
+
         onTriggered: {
             const oneDayAgo = new Date().getTime() - (24 * 60 * 60 * 1000)
             const oldCount = root.notifications.length
@@ -77,7 +77,7 @@ Singleton {
             }
         }
     }
-    
+
     // Add notification from external NotificationServer
     function addNotification(notif) {
         // Check DND mode
@@ -87,7 +87,7 @@ Singleton {
         }
 
         QsServices.Logger.debug("Notifs", `Adding notification: ${notif.summary}`)
-        
+
         const notifWrapper = notifComponent.createObject(root, {
             notification: notif
         })
@@ -96,7 +96,7 @@ Singleton {
             QsServices.Logger.error("Notifs", "Failed to create notification wrapper")
             return
         }
-        
+
         // Cap maximum notifications to prevent memory leaks
         var capped = [notifWrapper, ...root.notifications]
         var dropped = capped.slice(root.maxNotifications)
@@ -135,20 +135,20 @@ Singleton {
         }
         return out
     }
-    
+
     // Toggle DND mode
     function toggleDnd() {
         dnd = !dnd;
         QsServices.Logger.info("Notifs", `DND mode: ${dnd ? "enabled" : "disabled"}`)
     }
-    
+
     // Clear all notifications
     function clearAll() {
         notifications.forEach(n => n.close());
         markAllRead()
         QsServices.Logger.info("Notifs", "All notifications cleared")
     }
-    
+
     // Clear notifications from specific app
     function clearApp(appName) {
         notifications.filter(n => n.appName === appName).forEach(n => n.close());
@@ -158,13 +158,13 @@ Singleton {
     // Notification wrapper component
     component Notif: QtObject {
         id: notifWrapper
-        
+
         property var notification
         property date timestamp: new Date()
         property bool closed: false
         property bool hasAnimated: false  // Track if popup animation has played
         property bool read: false
-        
+
         // Notification properties
         property string notifId: ""
         property string summary: ""
@@ -175,63 +175,63 @@ Singleton {
         property int urgency: NotificationUrgency.Normal
         // Use a JS array so `.length`/indexing and helpers work reliably.
         property var actions: []
-        
+
         // Time formatting
         readonly property string timeString: {
             const diff = new Date().getTime() - timestamp.getTime();
             const minutes = Math.floor(diff / 60000);
             const hours = Math.floor(minutes / 60);
             const days = Math.floor(hours / 24);
-            
+
             if (days > 0) return days + "d ago";
             if (hours > 0) return hours + "h ago";
             if (minutes > 0) return minutes + "m ago";
             return "Just now";
         }
-        
+
         // Connections to notification object
         readonly property Connections conn: Connections {
             target: notifWrapper.notification
-            
+
             function onClosed() {
                 notifWrapper.close();
             }
-            
+
             function onSummaryChanged() {
                 notifWrapper.summary = notifWrapper.notification.summary;
             }
-            
+
             function onBodyChanged() {
                 notifWrapper.body = notifWrapper.notification.body;
             }
-            
+
             function onAppNameChanged() {
                 notifWrapper.appName = notifWrapper.notification.appName;
             }
-            
+
             function onAppIconChanged() {
                 notifWrapper.appIcon = notifWrapper.notification.appIcon;
             }
-            
+
             function onImageChanged() {
                 notifWrapper.image = notifWrapper.notification.image;
             }
-            
+
             function onUrgencyChanged() {
                 notifWrapper.urgency = notifWrapper.notification.urgency;
             }
-            
+
             function onActionsChanged() {
                 notifWrapper.actions = root._actionsToArray(notifWrapper.notification.actions)
             }
         }
-        
+
         function close() {
             if (closed) return;
-            
+
             // Mark as closed but keep in history for notification center
             closed = true;
-            
+
             // Only dismiss from the notification daemon, don't remove from list
             if (notification) {
                 notification.dismiss();
@@ -239,18 +239,18 @@ Singleton {
 
             QsServices.Logger.debug("Notifs", `Notification closed (kept in history): ${summary}`)
         }
-        
+
         function invokeAction(actionId) {
             const action = actions.find(a => a.identifier === actionId);
             if (action && action.invoke) {
                 action.invoke();
             }
         }
-        
+
         Component.onCompleted: {
             if (!notification)
                 return;
-            
+
             notifId = `${notification.id}`
             summary = notification.summary
             body = notification.body
@@ -262,13 +262,13 @@ Singleton {
             read = timestamp.getTime() <= root.lastReadAt
         }
     }
-    
+
     Component {
         id: notifComponent
-        
+
         Notif {}
     }
-    
+
     // Delete a specific notification (permanently remove from history)
     function deleteNotification(notif) {
         if (root.notifications.includes(notif)) {

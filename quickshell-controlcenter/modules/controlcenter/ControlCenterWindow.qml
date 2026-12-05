@@ -52,7 +52,7 @@ PanelWindow {
     screen: Quickshell.screens[0]
     anchors { top: true; right: true }
     margins { right: 12; top: 12 }
-    
+
     implicitWidth: 440
     implicitHeight: Math.min(780, screen.height - 40)
     color: "transparent"

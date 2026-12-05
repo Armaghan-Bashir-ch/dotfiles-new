@@ -9,18 +9,18 @@ MouseArea {
     property bool disabled: false
     property color stateColor: Qt.rgba(1, 1, 1, 1)
     property real radius: parent?.radius ?? 0
-    
+
     // Focus support
     property bool showFocus: activeFocus
     property color focusColor: stateColor
-    
+
     signal clicked()
 
     anchors.fill: parent
     enabled: !disabled
     cursorShape: disabled ? undefined : Qt.PointingHandCursor
     hoverEnabled: true
-    
+
     // Enable keyboard focus
     focus: true
     Keys.onSpacePressed: if (!disabled) root.clicked()
@@ -28,7 +28,7 @@ MouseArea {
 
     onPressed: event => {
         if (disabled) return
-        
+
         rippleAnim.x = event.x
         rippleAnim.y = event.y
 
@@ -95,14 +95,14 @@ MouseArea {
             root.stateColor.r,
             root.stateColor.g,
             root.stateColor.b,
-            root.disabled ? 0 : 
-                root.pressed ? Material3Anim.pressedOpacity : 
+            root.disabled ? 0 :
+                root.pressed ? Material3Anim.pressedOpacity :
                 root.showFocus ? Material3Anim.focusOpacity :
                 root.containsMouse ? Material3Anim.hoverOpacity : 0
         )
-        
+
         Behavior on color {
-            ColorAnimation { 
+            ColorAnimation {
                 duration: Material3Anim.short4
                 easing.bezierCurve: Material3Anim.standard
             }
@@ -118,14 +118,14 @@ MouseArea {
             opacity: 0
             x: 0
             y: 0
-            
+
             transform: Translate {
                 x: -ripple.width / 2
                 y: -ripple.height / 2
             }
         }
     }
-    
+
     // Focus ring indicator
     Rectangle {
         anchors.fill: parent
@@ -136,7 +136,7 @@ MouseArea {
         border.color: root.focusColor
         opacity: root.showFocus && !root.disabled ? 1 : 0
         visible: opacity > 0
-        
+
         Behavior on opacity {
             NumberAnimation {
                 duration: Material3Anim.short3

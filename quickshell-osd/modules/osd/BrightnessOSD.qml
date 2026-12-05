@@ -10,10 +10,10 @@ import "../../config" as QsConfig
 PanelWindow {
     id: root
     exclusiveZone: 0
-    
+
     required property var pywal
     property bool showing: false
-    
+
     property var sibling: null
 
     // Brightness reading
@@ -21,33 +21,33 @@ PanelWindow {
     property int prevBrightness: -1
 
     readonly property var brightnessService: QsServices.Brightness
-    
+
     readonly property var appearance: QsConfig.AppearanceConfig
     readonly property var config: QsConfig.Config
-    
+
     visible: showing
-    
+
     // Top-right overlay position, below volume OSD
     anchors {
         bottom: true
     }
-    
+
     margins {
         bottom: 40
     }
-    
+
     implicitWidth: 280
     implicitHeight: 64
     color: "transparent"
 
     WlrLayershell.namespace: "quickshell:osd"
-    
+
     Timer {
         id: hideTimer
         interval: config.osd.brightnessTimeoutMs
         onTriggered: root.showing = false
     }
-    
+
     // Fast polling for responsive OSD (100ms when showing, 300ms otherwise)
     // Use Brightness service (portable backlight detection)
     readonly property int pct: brightnessService.percentage
@@ -56,7 +56,7 @@ PanelWindow {
         if (pct !== root.currentBrightness)
             root.currentBrightness = pct
     }
-    
+
     // Detect changes and show OSD
     onCurrentBrightnessChanged: {
         if (prevBrightness !== -1 && currentBrightness !== prevBrightness) {
@@ -64,13 +64,13 @@ PanelWindow {
         }
         prevBrightness = currentBrightness
     }
-    
+
     function show() {
         if (sibling) sibling.showing = false
         showing = true
         hideTimer.restart()
     }
-    
+
     Rectangle {
         id: container
         anchors.fill: parent
@@ -79,12 +79,12 @@ PanelWindow {
         border.width: 1
         border.color: "#5B6473"
         clip: true
-        
+
         RowLayout {
             anchors.fill: parent
             anchors.margins: 16
             spacing: 14
-            
+
             // Icon - Material Design Icons
             Text {
                 text: root.currentBrightness > 66 ? "󰃠" : (root.currentBrightness > 33 ? "󰃟" : "󰃞")
@@ -92,22 +92,22 @@ PanelWindow {
                 color: pywal.warning
                 font.pixelSize: 22
             }
-            
+
             // Bar
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 10
                 radius: 4
                 color: Qt.rgba(pywal.foreground.r, pywal.foreground.g, pywal.foreground.b, 0.12)
-                
+
                 Rectangle {
                     width: parent.width * (root.currentBrightness / 100)
                     height: parent.height
                     radius: 5
                     color: "#becad3"
-                    
+
                     Behavior on width {
-                        NumberAnimation { 
+                        NumberAnimation {
                             duration: 40
                             easing.type: Easing.OutCubic
                         }
@@ -125,7 +125,7 @@ PanelWindow {
                     border.color: pywal.surfaceContainerHighest
                 }
             }
-            
+
             // Text
             Text {
                 text: root.currentBrightness + "%"

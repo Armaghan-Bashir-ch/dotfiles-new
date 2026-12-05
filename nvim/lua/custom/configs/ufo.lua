@@ -31,13 +31,13 @@ local config = function()
 	vim.o.foldlevelstart = 99
 	vim.o.foldenable = true
 
-	require("ufo").setup {
+	require("ufo").setup({
 		fold_virt_text_handler = handler,
 		close_fold_kinds_for_ft = {
 			default = { "imports", "comment" },
 			json = { "array" },
 		},
-	}
+	})
 end
 
 return config

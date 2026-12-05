@@ -6,21 +6,21 @@ import QtQuick
 
 Singleton {
     id: root
-    
+
     property real brightness: 0.5
     property real maxBrightness: 1.0
-    
+
     // Alias for easier access
     readonly property real level: brightness
     readonly property int percentage: Math.round(brightness * 100)
-    
+
     property string _backlightDevice: ""
     readonly property string backlightPath: _backlightDevice !== "" ? `/sys/class/backlight/${_backlightDevice}/brightness` : ""
     readonly property string maxBrightnessPath: _backlightDevice !== "" ? `/sys/class/backlight/${_backlightDevice}/max_brightness` : ""
-    
+
     property int currentValue: 0
     property int maxValue: 255
-    
+
     Component.onCompleted: {
         detectBacklightDevice()
         readMaxBrightness()
@@ -31,7 +31,7 @@ Singleton {
     function detectBacklightDevice() {
         detectProc.running = true
     }
-    
+
     function readMaxBrightness() {
         if (maxBrightnessPath === "") return
         maxBrightnessProcess.command = ["/bin/cat", maxBrightnessPath]
@@ -43,7 +43,7 @@ Singleton {
         brightnessProcess.command = ["/bin/cat", backlightPath]
         brightnessProcess.running = true
     }
-    
+
     function setBrightness(value) {
         // Clamp between 0 and 1
         const newValue = Math.max(0, Math.min(1, value))
@@ -58,18 +58,18 @@ Singleton {
         const cmd = `brightnessctl set ${percent}% || echo ${sysfsValue} | sudo tee "${backlightPath}" >/dev/null; cat "${backlightPath}"`
         setBrightnessProcess.command = ["/bin/sh", "-c", cmd]
         setBrightnessProcess.running = true
-        
+
         // Read brightness will be triggered by the update timer
     }
-    
+
     function increaseBrightness() {
         setBrightness(brightness + 0.05)
     }
-    
+
     function decreaseBrightness() {
         setBrightness(brightness - 0.05)
     }
-    
+
     // Read max brightness
     Process {
         id: detectProc
@@ -94,7 +94,7 @@ Singleton {
     Process {
         id: maxBrightnessProcess
         running: false
-        
+
         stdout: SplitParser {
             onRead: data => {
                 const value = parseInt(data.trim())
@@ -104,12 +104,12 @@ Singleton {
             }
         }
     }
-    
+
     // Read current brightness
     Process {
         id: brightnessProcess
         running: false
-        
+
         stdout: SplitParser {
             onRead: data => {
                 const value = parseInt(data.trim())
@@ -120,13 +120,13 @@ Singleton {
             }
         }
     }
-    
+
     // Set brightness process
     Process {
         id: setBrightnessProcess
         running: false
     }
-    
+
     // Update timer - optimized interval
     Timer {
         id: updateTimer
