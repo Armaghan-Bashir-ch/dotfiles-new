@@ -6,7 +6,7 @@ local backupTerminal = "alacritty"
 local statusbar = "pkill -SIGUSR2 waybar"
 local musicPlayer = "spotify --ozone-platform=wayland"
 local obsidian = "obsidian"
-local screenshot = "hyprshot -m region -o ~/screenshots"
+local screenshot = "hyprshot -z -m region -o ~/screenshots"
 local lockscreen = "hyprlock"
 local menu = "rofi -show drun -theme ~/.config/rofi/launcher/style.rasi"
 local emoji = "rofi -show emoji -theme ~/.config/rofi/clipboard/clipboard.rasi"
@@ -160,6 +160,9 @@ hl.layer_rule({ match = { namespace = "quickshell:controlcenter" }, blur = true,
 hl.layer_rule({ match = { namespace = "quickshell:notifpopup" }, blur = true, ignore_alpha = 0.15 })
 hl.layer_rule({ match = { namespace = "quickshell:powerprofile" }, blur = true, ignore_alpha = 0.15 })
 hl.layer_rule({ match = { namespace = "quickshell:osd" }, blur = true, ignore_alpha = 0.15 })
+hl.layer_rule({ match = { namespace = "quickshell:island" }, blur = true, ignore_alpha = 0.15 })
+hl.layer_rule({ match = { namespace = "^selection$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^hyprpicker$" }, no_anim = true })
 
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + SHIFT + Z", hl.dsp.exec_cmd(browser))
