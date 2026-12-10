@@ -18,24 +18,24 @@ local systeminfo = "ghostty -e btop"
 local reload = "hyprctl reload"
 
 hl.on("hyprland.start", function()
-	hl.exec_cmd("G_MESSAGES_DEBUG=none G_LOG_LEVEL=0 exec qs -n -p ~/.config/quickshell-osd >/dev/null 2>&1")
-	hl.exec_cmd("G_MESSAGES_DEBUG=none G_LOG_LEVEL=0 exec qs -n -p ~/.config/quickshell-notify >/dev/null 2>&1")
-	hl.exec_cmd("G_MESSAGES_DEBUG=none G_LOG_LEVEL=0 hypridle >/dev/null 2>&1")
-	hl.exec_cmd("G_MESSAGES_DEBUG=none G_LOG_LEVEL=0 hyprsunset >/dev/null 2>&1")
-	hl.exec_cmd("G_MESSAGES_DEBUG=none G_LOG_LEVEL=0 elephant >/dev/null 2>&1")
-	hl.exec_cmd('notify-send -a Hyprland "Welcome My Lord" "Hyprland Has Started."')
-	hl.exec_cmd("waybar")
-	hl.exec_cmd("hyprctl dispatch splash true")
-	hl.exec_cmd("awww-daemon")
-	hl.exec_cmd("wl-paste --watch cliphist store &")
-	hl.exec_cmd('hyprctl setcursor "Bibata-Modern-Ice" 18')
+    hl.exec_cmd("G_MESSAGES_DEBUG=none G_LOG_LEVEL=0 exec qs -n -p ~/.config/quickshell-osd >/dev/null 2>&1")
+    hl.exec_cmd("G_MESSAGES_DEBUG=none G_LOG_LEVEL=0 exec qs -n -p ~/.config/quickshell-notify >/dev/null 2>&1")
+    hl.exec_cmd("G_MESSAGES_DEBUG=none G_LOG_LEVEL=0 hypridle >/dev/null 2>&1")
+    hl.exec_cmd("G_MESSAGES_DEBUG=none G_LOG_LEVEL=0 hyprsunset >/dev/null 2>&1")
+    hl.exec_cmd("G_MESSAGES_DEBUG=none G_LOG_LEVEL=0 elephant >/dev/null 2>&1")
+    hl.exec_cmd('notify-send -a Hyprland "Welcome My Lord" "Hyprland Has Started."')
+    hl.exec_cmd("waybar")
+    hl.exec_cmd("hyprctl dispatch splash true")
+    hl.exec_cmd("awww-daemon")
+    hl.exec_cmd("wl-paste --watch cliphist store &")
+    hl.exec_cmd('hyprctl setcursor "Bibata-Modern-Ice" 18')
 end)
 
 hl.monitor({
-	output = "",
-	mode = "preferred",
-	position = "auto",
-	scale = "auto",
+    output = "",
+    mode = "preferred",
+    position = "auto",
+    scale = "auto",
 })
 
 hl.curve("smoothOut", { type = "bezier", points = { { 0.36, 0 }, { 0.66, -0.56 } } })
@@ -61,54 +61,54 @@ hl.animation({ leaf = "fadeDpms", enabled = true, speed = 4, bezier = "overshot"
 hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "overshot", style = "slide" })
 
 hl.config({
-	general = {
-		gaps_in = 4,
-		gaps_out = 4,
-		border_size = 2,
-		col = {
-			active_border = { colors = { "rgba(6b84b4aa)", "rgba(b36a86aa)" }, angle = 45 },
-			inactive_border = "rgba(00565f89)",
-		},
-		resize_on_border = false,
-		allow_tearing = false,
-		layout = "dwindle",
-	},
-	decoration = {
-		rounding = 25,
-		rounding_power = 10,
-		blur = {
-			enabled = true,
-			ignore_opacity = true,
-			size = 8,
-			passes = 1,
-			new_optimizations = true,
-			xray = false,
-			noise = 0,
-			contrast = 1.8,
-			brightness = 0.4,
-			vibrancy = 0.1696,
-		},
-		shadow = {
-			enabled = false,
-			range = 25,
-			render_power = 3,
-			color = "rgba(1a1b2699)",
-		},
-	},
-	input = {
-		sensitivity = 0.3,
-		kb_layout = "us",
-		kb_variant = "",
-		kb_model = "",
-		kb_options = "caps:swapescape",
-		numlock_by_default = true,
-	},
-	dwindle = { preserve_split = true },
-	master = { new_status = "master" },
-	misc = {
-		force_default_wallpaper = -1,
-		disable_hyprland_logo = true,
-	},
+    general = {
+        gaps_in = 4,
+        gaps_out = 4,
+        border_size = 2,
+        col = {
+            active_border = { colors = { "rgba(6b84b4aa)", "rgba(b36a86aa)" }, angle = 45 },
+            inactive_border = "rgba(00565f89)",
+        },
+        resize_on_border = false,
+        allow_tearing = false,
+        layout = "dwindle",
+    },
+    decoration = {
+        rounding = 25,
+        rounding_power = 10,
+        blur = {
+            enabled = true,
+            ignore_opacity = true,
+            size = 8,
+            passes = 1,
+            new_optimizations = true,
+            xray = false,
+            noise = 0,
+            contrast = 1.8,
+            brightness = 0.4,
+            vibrancy = 0.1696,
+        },
+        shadow = {
+            enabled = false,
+            range = 25,
+            render_power = 3,
+            color = "rgba(1a1b2699)",
+        },
+    },
+    input = {
+        sensitivity = 0.3,
+        kb_layout = "us",
+        kb_variant = "",
+        kb_model = "",
+        kb_options = "caps:swapescape",
+        numlock_by_default = true,
+    },
+    dwindle = { preserve_split = true },
+    master = { new_status = "master" },
+    misc = {
+        force_default_wallpaper = -1,
+        disable_hyprland_logo = true,
+    },
 })
 
 hl.device({ name = "epic-mouse-v1", sensitivity = 0.6 })
@@ -116,39 +116,44 @@ hl.device({ name = "epic-mouse-v1", sensitivity = 0.6 })
 hl.window_rule({ name = "windowrule-1", match = { initial_class = "zen" }, workspace = "1" })
 hl.window_rule({ name = "windowrule-2", match = { class = "com.mitchellh.ghostty" }, workspace = "2" })
 hl.window_rule({ name = "windowrule-3", match = { class = "spotify" }, workspace = "3", tile = true })
-hl.window_rule({ name = "windowrule-4", match = { class = "^(com\\.t3tools\\.T3Code|t3code|T3 Code)$" }, workspace = "4", tile = true })
+hl.window_rule({
+    name = "windowrule-4",
+    match = { class = "^(com\\.t3tools\\.T3Code|t3code|T3 Code)$" },
+    workspace = "4",
+    tile = true,
+})
 hl.window_rule({ name = "windowrule-5", match = { class = "org.gnome.Evince" }, workspace = "5", tile = true })
 hl.window_rule({ name = "windowrule-6", match = { class = "obsidian" }, workspace = "6", tile = true })
 hl.window_rule({ name = "windowrule-7", match = { class = "^(Waybar)$" }, float = true, pin = true })
 hl.window_rule({ name = "windowrule-8", match = { class = ".*" }, tile = true })
 hl.window_rule({ name = "windowrule-9", match = { class = "^(.*)$" }, center = true })
 hl.window_rule({
-	name = "windowrule-10",
-	match = { class = "^(org.gnome.Calculator)$" },
-	float = true,
-	size = { 385, 616 },
-	center = true,
+    name = "windowrule-10",
+    match = { class = "^(org.gnome.Calculator)$" },
+    float = true,
+    size = { 385, 616 },
+    center = true,
 })
 hl.window_rule({
-	name = "windowrule-11",
-	match = { class = "^(localsend)$" },
-	float = true,
-	center = true,
-	size = { 589, 646 },
+    name = "windowrule-11",
+    match = { class = "^(localsend)$" },
+    float = true,
+    center = true,
+    size = { 589, 646 },
 })
 hl.window_rule({
-	name = "windowrule-12",
-	match = { class = "^(org.gnome.clocks)$" },
-	float = true,
-	size = { 621, 428 },
-	center = true,
+    name = "windowrule-12",
+    match = { class = "^(org.gnome.clocks)$" },
+    float = true,
+    size = { 621, 428 },
+    center = true,
 })
 hl.window_rule({
-	name = "windowrule-13",
-	match = { class = "^(com.network.manager)$" },
-	float = true,
-	size = { 600, 466 },
-	center = true,
+    name = "windowrule-13",
+    match = { class = "^(com.network.manager)$" },
+    float = true,
+    size = { 600, 466 },
+    center = true,
 })
 
 hl.layer_rule({ match = { namespace = "logout_dialog" }, blur = true })
@@ -199,8 +204,8 @@ hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 
 for i = 1, 9 do
-	hl.bind(mainMod .. " + " .. i, hl.dsp.focus({ workspace = i }))
-	hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+    hl.bind(mainMod .. " + " .. i, hl.dsp.focus({ workspace = i }))
+    hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
 end
 hl.bind(mainMod .. " + 0", hl.dsp.focus({ workspace = 10 }))
 hl.bind(mainMod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = 10 }))
