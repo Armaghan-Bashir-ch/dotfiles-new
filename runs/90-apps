@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+
+# Daily desktop applications & media tools
+install_pacman \
+    obsidian \
+    dolphin \
+    file-roller \
+    ffmpegthumbs \
+    zathura \
+    zathura-pdf-mupdf \
+    imv \
+    swayimg \
+    vlc \
+    cava \
+    chafa \
+    yt-dlp \
+    gnome-calculator \
+    gnome-calendar \
+    gnome-clocks \
+    gnome-weather
+
+install_yay \
+    zen-browser-bin \
+    spotify \
+    spicetify-cli

@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+
+# Sync Arch package databases before installing on a fresh system
+log "syncing pacman package databases"
+execute sudo pacman -Sy --noconfirm
+
+# Core Arch system daemons, CLI tools, audio/network/power stack, and dev toolchains.
+pacman_packages=(
+    base-devel
+    git
+    curl
+    wget
+    ripgrep
+    fd
+    fzf
+    zoxide
+    bat
+    eza
+    jq
+    jless
+    btop
+    yazi
+    lazygit
+    git-delta
+    github-cli
+    tldr
+    unzip
+    7zip
+    age
+    imagemagick
+    fastfetch
+    just
+    ncdu
+    tree
+    lsof
+    less
+    inotify-tools
+    parallel
+    socat
+    docker
+    docker-compose
+    networkmanager
+    iwd
+    bluez
+    bluez-utils
+    power-profiles-daemon
+    cronie
+    lm_sensors
+    brightnessctl
+    pamixer
+    playerctl
+    pavucontrol
+    pipewire
+    pipewire-alsa
+    pipewire-pulse
+    wireplumber
+    polkit-gnome
+    gnome-keyring
+    xdg-utils
+    uwsm
+    sddm
+    python
+    python-pip
+    python-pipx
+    nodejs
+    npm
+    pnpm
+    bun
+    rust
+    luajit
+    luarocks
+    cmake
+)
+
+install_pacman "${pacman_packages[@]}"
+
+# Enable core system services
+for svc in \
+    NetworkManager.service \
+    bluetooth.service \
+    power-profiles-daemon.service \
+    docker.service \
+    cronie.service \
+    sddm.service \
+    fstrim.timer; do
+    enable_service "$svc"
+done
+
+# Ensure current user is in the docker group (takes effect on next login)
+if id -nG "$USER" 2>/dev/null | grep -qw docker; then
+    log "user $USER already in docker group"
+else
+    execute sudo usermod -aG docker "$USER"
+fi
+
+# Link tracked CLI configs
+link_path "$DEV_ENV/btop" "$HOME/.config/btop"
+link_path "$DEV_ENV/eza" "$HOME/.config/eza"
+link_path "$DEV_ENV/fastfetch" "$HOME/.config/fastfetch"
+link_path "$DEV_ENV/lazygit" "$HOME/.config/lazygit"
+link_path "$DEV_ENV/yazi" "$HOME/.config/yazi"

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+
+# Terminal emulators, shell, prompt, multiplexer, and history
+install_pacman \
+    ghostty \
+    alacritty \
+    tmux \
+    zsh \
+    zsh-syntax-highlighting \
+    atuin \
+    starship
+
+install_yay \
+    zsh-theme-powerlevel10k-git
+
+# Link shell, tmux, and terminal emulator configs
+link_path "$DEV_ENV/.zshrc" "$HOME/.zshrc"
+link_path "$DEV_ENV/.pk10k.zsh" "$HOME/.pk10k.zsh"
+link_path "$DEV_ENV/.tmux.conf" "$HOME/.tmux.conf"
+link_path "$DEV_ENV/ghostty" "$HOME/.config/ghostty"
+link_path "$DEV_ENV/alacritty" "$HOME/.config/alacritty"
+
+# Zsh plugins referenced by .zshrc
+clone_if_missing https://github.com/zsh-users/zsh-autosuggestions.git "$HOME/.zsh/zsh-autosuggestions" --depth=1
+clone_if_missing https://github.com/Aloxaf/fzf-tab.git "$HOME/.zsh/fzf-tab" --depth=1
+clone_if_missing https://github.com/ttkalcevic/pwp.git "$HOME/.zsh/plugins/pwp" --depth=1
+
+# Tmux Plugin Manager (press prefix + I inside tmux to fetch plugins)
+clone_if_missing https://github.com/tmux-plugins/tpm.git "$HOME/.tmux/plugins/tpm" --depth=1
+
+# Default login shell -> zsh
+zsh_bin="$(command -v zsh || echo /usr/bin/zsh)"
+if [[ "${SHELL:-}" != "$zsh_bin" ]]; then
+    execute chsh -s "$zsh_bin"
+else
+    log "default shell is already $zsh_bin"
+fi

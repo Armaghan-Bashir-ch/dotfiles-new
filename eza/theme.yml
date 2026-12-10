@@ -98,6 +98,8 @@ filenames:
   quickshell-notify: { icon: { glyph: "󰎟" } }
   styles: { icon: { glyph: "" } }
   runs: { icon: { glyph: "󱑤" } }
+  walker: { icon: { glyph: "󰷺" } }
+  t3code-custom: { icon: { glyph: "󰚩" } }
 
 extensions:
   md: { icon: { glyph: "", style: { foreground: Yellow } }, filename: { foreground: Yellow, is_underline: true } }

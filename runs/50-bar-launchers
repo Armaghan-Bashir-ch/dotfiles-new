@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+
+# Waybar, Rofi (clipboard/wallselect/emoji), and Walker + Elephant app launcher
+install_pacman \
+    waybar \
+    rofi-emoji
+
+install_yay \
+    rofi-lbonn-wayland-git \
+    walker \
+    elephant \
+    elephant-desktopapplications \
+    elephant-providerlist
+
+# Link Waybar, Rofi, and Walker configs
+link_path "$DEV_ENV/waybar" "$HOME/.config/waybar"
+link_path "$DEV_ENV/rofi" "$HOME/.config/rofi"
+link_path "$DEV_ENV/walker" "$HOME/.config/walker"
+
+if [[ "$DRY_RUN" != "1" ]]; then
+    chmod +x "$DEV_ENV"/rofi/wallselect/*.sh "$DEV_ENV"/rofi/clipboard/*.sh 2>/dev/null || true
+else
+    log "chmod +x $DEV_ENV/rofi/{wallselect,clipboard}/*.sh"
+fi

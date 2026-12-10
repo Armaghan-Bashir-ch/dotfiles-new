@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+
+# Bootstrap yay-bin (prebuilt AUR helper — no Go compile required) if missing
+if ! command -v yay &>/dev/null; then
+    if [[ "$DRY_RUN" == "1" ]]; then
+        log "bootstrap yay-bin from https://aur.archlinux.org/yay-bin.git"
+    else
+        tmp_dir="$(mktemp -d)"
+        trap 'rm -rf "$tmp_dir"' EXIT
+        git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$tmp_dir/yay-bin"
+        (cd "$tmp_dir/yay-bin" && makepkg -si --needed --noconfirm)
+    fi
+else
+    log "yay already installed"
+fi
+
+# Bootstrap uv (fast Python tool/env manager) into ~/.local/bin if missing
+if ! command -v uv &>/dev/null; then
+    if [[ "$DRY_RUN" == "1" ]]; then
+        log "install uv via https://astral.sh/uv/install.sh"
+    else
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+    fi
+else
+    log "uv already installed"
+fi
+
+# Core AUR CLI utilities
+install_yay \
+    wakafetch-git \
+    wakatime \
+    localsend-bin

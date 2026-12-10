@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+
+# Quickshell + Qt6 runtime deps + fallback GUI applets referenced by Quickshell menus
+install_pacman \
+    quickshell \
+    hyprland-qt-support \
+    qt6-5compat \
+    qt6-svg \
+    qt6-declarative \
+    qt6-multimedia \
+    qt6-multimedia-ffmpeg \
+    qt6-shadertools
+
+install_yay \
+    nmgui-bin \
+    blueberry
+
+# Link all 6 custom Quickshell glass modules into ~/.config/
+for mod in \
+    quickshell-bluetooth \
+    quickshell-controlcenter \
+    quickshell-network \
+    quickshell-notify \
+    quickshell-osd \
+    quickshell-powerprofile; do
+    link_path "$DEV_ENV/$mod" "$HOME/.config/$mod"
+done
+
+if [[ "$DRY_RUN" != "1" ]]; then
+    chmod +x "$DEV_ENV/quickshell-powerprofile/launch.sh" 2>/dev/null || true
+else
+    log "chmod +x $DEV_ENV/quickshell-powerprofile/launch.sh"
+fi

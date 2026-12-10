@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+    echo "ERROR: Do not run ./run as root (scripts invoke sudo when needed)." >&2
+    exit 1
+fi
+
+export DEV_ENV="${DEV_ENV:-$script_dir}"
+
+filter=""
+dry_run="0"
+list_only="0"
+
+usage() {
+    cat <<'EOF'
+Usage: ./run [--dry] [--list] [filter]
+
+Primeagen-style modular bootstrap runner for Arch Linux dotfiles.
+
+Options:
+  --dry       Print what would run without modifying the system
+  --list      List all executable run scripts in execution order
+  -h, --help  Show this help message
+
+Examples:
+  ./run                  Run every script in runs/ in order
+  ./run --dry            Preview full bootstrap without changing anything
+  ./run hyprland         Run only scripts matching "hyprland"
+  ./run --dry t3code     Preview the t3code script
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --dry)
+            dry_run="1"
+            ;;
+        --list)
+            list_only="1"
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            filter="$1"
+            ;;
+    esac
+    shift
+done
+
+export DRY_RUN="$dry_run"
+
+log() {
+    if [[ "$dry_run" == "1" ]]; then
+        printf '[DRY_RUN] %s\n' "$1"
+    else
+        printf '==> %s\n' "$1"
+    fi
+}
+
+mapfile -t scripts < <(find "$script_dir/runs" -mindepth 1 -maxdepth 1 -type f -executable | LC_ALL=C sort)
+
+if [[ "$list_only" == "1" ]]; then
+    for s in "${scripts[@]}"; do
+        basename "$s"
+    done
+    exit 0
+fi
+
+log "RUN: DEV_ENV=$DEV_ENV -- filter=\"$filter\""
+
+matched=0
+for s in "${scripts[@]}"; do
+    name="$(basename "$s")"
+    if [[ -n "$filter" ]] && ! grep -q -- "$filter" <<<"$name"; then
+        continue
+    fi
+    matched=1
+    log "running script: runs/$name"
+    "$s"
+done
+
+if [[ "$matched" -eq 0 ]]; then
+    echo "ERROR: No executable scripts in runs/ matched filter \"$filter\"." >&2
+    exit 1
+fi

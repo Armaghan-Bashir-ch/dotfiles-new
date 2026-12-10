@@ -1,0 +1,663 @@
+diff --git a/src/app.tsx b/src/app.tsx
+index 57a5cbc..b7d7132 100644
+--- a/src/app.tsx
++++ b/src/app.tsx
+@@ -966,7 +966,9 @@ async function main() {
+       // These interval managers are intentionally not stored in variables that are used elsewhere
+       // They are self-running background processes that continue to run throughout the app lifecycle
+       // eslint-disable-next-line @typescript-eslint/no-unused-vars
+-      new IntervalManager(Infinity, () => {
++      // Repeat only changes when someone clicks the button, so reading it every
++      // frame bought nothing: 60 wrapped API calls a second to catch a click.
++      new IntervalManager(0.2, () => {
+         const LoopState = Spicetify.Player.getRepeat();
+         const LoopType: LoopType = LoopState === 1 ? "context" : LoopState === 2 ? "track" : "none";
+         SpotifyPlayer.LoopType = LoopType;
+@@ -981,7 +983,8 @@ async function main() {
+       type ShuffleType = "smart" | "normal" | "none";
+       let lastShuffleType: ShuffleType | null = null;
+       // eslint-disable-next-line @typescript-eslint/no-unused-vars
+-      new IntervalManager(Infinity, () => {
++      // Same reasoning as the repeat poller above: shuffle only moves on a click.
++      new IntervalManager(0.2, () => {
+         const ShuffleType: ShuffleType = (Spicetify.Player as any).origin._state.smartShuffle
+           ? "smart"
+           : (Spicetify.Player as any).origin._state.shuffle
+diff --git a/src/components/DynamicBG/AnimatedArtwork.ts b/src/components/DynamicBG/AnimatedArtwork.ts
+index 24f2198..bebe63b 100644
+--- a/src/components/DynamicBG/AnimatedArtwork.ts
++++ b/src/components/DynamicBG/AnimatedArtwork.ts
+@@ -383,4 +383,3 @@ Global.Event.listen("fullscreen:open", onLayoutMove);
+ Global.Event.listen("fullscreen:exit", onLayoutMove);
+ Global.Event.listen("compact-mode:enable", onLayoutMove);
+ Global.Event.listen("compact-mode:disable", onLayoutMove);
+-
+diff --git a/src/components/DynamicBG/BackgroundMotion.ts b/src/components/DynamicBG/BackgroundMotion.ts
+index e844f72..0e5af63 100644
+--- a/src/components/DynamicBG/BackgroundMotion.ts
++++ b/src/components/DynamicBG/BackgroundMotion.ts
+@@ -23,11 +23,15 @@ import type { AudioAnalysisData } from "./BackgroundAnimationController.ts";
+  * rate and the zoom. 1 is the baseline the constants below were tuned at. The paused
+  * drift is never scaled.
+  */
+-export const MOTION_INTENSITY = 1.5;
++export const MOTION_INTENSITY = 1.8;
+ 
+ /** Flow rate (Kawarp time per second) at the track's quietest and loudest. */
+-const RATE_QUIET = 0.66;
+-const RATE_LOUD = 2.76;
++const RATE_QUIET = 0.35;
++const RATE_LOUD = 3.0;
++const TEMPO_BASELINE = 120;
++const TEMPO_MIN = 0.9;
++const TEMPO_MAX = 1.2;
++const BEAT_RATE_PULSE = 0.3;
+ /** Flow rate while paused, and the most reduced motion ever allows. */
+ export const PAUSED_RATE = 0.1;
+ /** Flow rate with no analysis to follow (local files, podcasts, a failed fetch). */
+@@ -36,14 +40,14 @@ const RATE_UNANALYZED = 1.44;
+ const NEUTRAL_ENERGY = 0.35;
+ 
+ /** Energy smoothing: rises over about a second, falls over about three. */
+-const ENERGY_ATTACK = 1.1;
+-const ENERGY_RELEASE = 2.8;
++const ENERGY_ATTACK = 0.55;
++const ENERGY_RELEASE = 1.6;
+ /**
+  * How far ahead of the playback position the envelope is read (seconds). The smoothing
+  * above lags the music, so without a lead a loud part only visibly speeds the flow up a
+  * beat or two after it starts; reading ahead lands the ramp on the change itself.
+  */
+-const ENERGY_LEAD = 0.6;
++const ENERGY_LEAD = 0.35;
+ /** Percentiles of segment loudness that map to energy 0 and 1. */
+ const ENERGY_LOW_PERCENTILE = 0.1;
+ const ENERGY_HIGH_PERCENTILE = 0.95;
+@@ -51,7 +55,7 @@ const ENERGY_HIGH_PERCENTILE = 0.95;
+ const MIN_ENERGY_RANGE_DB = 6;
+ 
+ /** Zoom added at full energy. */
+-const SCALE_PER_ENERGY = 0.025;
++const SCALE_PER_ENERGY = 0.05;
+ 
+ /** Easing between playing and paused (time constant, seconds). */
+ const PLAY_EASE = 0.6;
+@@ -79,11 +83,16 @@ export class TrackMotion {
+   private readonly envLoudness: Float32Array;
+   private readonly sectionStart: Float64Array;
+   private readonly sectionLoudness: Float32Array;
++  private readonly beatStart: Float64Array;
++  private readonly beatDuration: Float64Array;
++  private readonly beatConfidence: Float32Array;
++  readonly tempoFactor: number;
+   private readonly quietDb: number;
+   private readonly loudDb: number;
+ 
+   private envCursor = 0;
+   private sectionCursor = 0;
++  private beatCursor = 0;
+ 
+   constructor(data: AudioAnalysisData) {
+     const segments = Array.isArray(data.segments) ? data.segments : [];
+@@ -107,6 +116,14 @@ export class TrackMotion {
+ 
+     this.sectionStart = Float64Array.from(sections, (s) => s.start);
+     this.sectionLoudness = Float32Array.from(sections, (s) => s.loudness);
++    const beats = Array.isArray(data.beats) ? data.beats : [];
++    this.beatStart = Float64Array.from(beats, (b) => b.start);
++    this.beatDuration = Float64Array.from(beats, (b) => b.duration);
++    this.beatConfidence = Float32Array.from(beats, (b) => b.confidence);
++    this.tempoFactor = Math.min(
++      TEMPO_MAX,
++      Math.max(TEMPO_MIN, (data.track?.tempo ?? TEMPO_BASELINE) / TEMPO_BASELINE),
++    );
+ 
+     // The track's own quiet and loud, weighted by how long each level lasts.
+     const levels: [number, number][] = segments.length
+@@ -127,6 +144,22 @@ export class TrackMotion {
+     return Math.min(1, Math.max(0, (db - this.quietDb) / (this.loudDb - this.quietDb)));
+   }
+ 
++  /** A short, confidence-weighted pulse at the start of each analyzed beat. */
++  beatPulseAt(t: number): number {
++    if (!this.beatStart.length) return 0;
++    let i = this.beatCursor;
++    if (i >= this.beatStart.length || this.beatStart[i] > t || t - this.beatStart[i] > 2) {
++      i = Math.max(0, upperBound(this.beatStart, t) - 1);
++    } else {
++      while (i < this.beatStart.length - 1 && this.beatStart[i + 1] <= t) i++;
++    }
++    this.beatCursor = i;
++    const elapsed = t - this.beatStart[i];
++    const duration = this.beatDuration[i];
++    if (elapsed < 0 || elapsed >= duration || this.beatConfidence[i] <= 0.4) return 0;
++    return Math.exp(-8 * (elapsed / duration)) * this.beatConfidence[i];
++  }
++
+   private envelopeAt(t: number): number | null {
+     const times = this.envTime;
+     if (t < times[0] || t >= times[times.length - 1]) return null;
+@@ -232,7 +265,10 @@ export class MotionClock {
+     }
+ 
+     const musicRate = RATE_QUIET + (RATE_LOUD - RATE_QUIET) * this.energy;
+-    const playingRate = (RATE_UNANALYZED + (musicRate - RATE_UNANALYZED) * this.follow) * MOTION_INTENSITY;
++    const tempoRate = track ? track.tempoFactor : 1;
++    const beatPulse = track ? track.beatPulseAt(position + ENERGY_LEAD) : 0;
++    const reactiveRate = musicRate * tempoRate + BEAT_RATE_PULSE * beatPulse;
++    const playingRate = (RATE_UNANALYZED + (reactiveRate - RATE_UNANALYZED) * this.follow) * MOTION_INTENSITY;
+     this.rate = PAUSED_RATE + (playingRate - PAUSED_RATE) * moving;
+     this.time += dt * this.rate;
+ 
+diff --git a/src/components/DynamicBG/dynamicBackground.ts b/src/components/DynamicBG/dynamicBackground.ts
+index 6f8c992..102600f 100644
+--- a/src/components/DynamicBG/dynamicBackground.ts
++++ b/src/components/DynamicBG/dynamicBackground.ts
+@@ -11,7 +11,7 @@ import { COVER_PLACEHOLDER_URL, SpotifyPlayer } from "../Global/SpotifyPlayer.ts
+ import ArtistVisuals from "./ArtistVisuals/Main.ts";
+ import { PageContainer } from "../Pages/PageView.ts";
+ import Kawarp, { type KawarpOptions } from "@kawarp/core";
+-import { BackgroundAnimationController, type AudioAnalysisData } from "./BackgroundAnimationController.ts";
++import type { AudioAnalysisData } from "./BackgroundAnimationController.ts";
+ import { getDynamicAudioAnalysis } from "../../utils/audioAnalysis.ts";
+ import Logger from "../../utils/Logger.ts";
+ import { onAnimationFrame } from "../../utils/AnimationFrameLoop.ts";
+@@ -21,12 +21,16 @@ const dynamicBgLogger = new Logger("Dynamic Background");
+ 
+ /** KawarpMap key of the lyrics page background. Only this one follows `$backgroundStyle`. */
+ export const PAGE_BACKGROUND_KEY = "lpagebg";
++/** The fixed page-background speed when musicReactiveBackground is disabled. */
++const PAGE_BACKGROUND_SPEED_MULTIPLIER = 3.0;
+ 
+ const KawarpTransitionDuration = 1000;
+ export const KawarpOptionsStatic: KawarpOptions = {
+   warpIntensity: 1,
+   blurPasses: 8,
+   animationSpeed: 0.1,
++  // Keep Kawarp's colors close to the source cover; the page filter below only darkens it
++  // enough for lyrics contrast.
+   saturation: 1.5,
+   dithering: 0.008,
+   transitionDuration: 500,
+@@ -39,8 +43,6 @@ let calm = false;
+ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+ 
+ export const KawarpMap = new Map<HTMLElement | string, Kawarp>();
+-const animSpeedController = new BackgroundAnimationController();
+-
+ const isRefined = () => isExperimentEnabled("refinedBackground");
+ 
+ export function getBackgroundStyle(): BackgroundStyle {
+@@ -104,6 +106,9 @@ const motionClock = new MotionClock();
+ /** The analysis model of the track it belongs to; `model` is null when the track has none. */
+ let motionTrack: { uri: string; model: TrackMotion | null } | null = null;
+ let lastMotionFrame: number | null = null;
++let lastMotionClockTime: number | null = null;
++// The page background gets its own accelerated view of the shared reactive clock.
++let pageMotionTime = 0;
+ let motionDriving = false;
+ 
+ /** Kawarp's private clock fields; plain fields, read only to hand the clock over without a jump. */
+@@ -115,15 +120,19 @@ function handOverClock(toMotion: boolean) {
+   if (toMotion) {
+     // Pick up where the field is now, so taking over doesn't jump it.
+     const first = KawarpMap.values().next().value as unknown as KawarpClock | undefined;
+-    if (first) motionClock.seed(first.accumulatedTime);
++    const seed = first?.accumulatedTime ?? motionClock.time;
++    motionClock.seed(seed);
++    pageMotionTime = seed;
++    lastMotionClockTime = seed;
+     return;
+   }
+-  KawarpMap.forEach((kawarp) => {
++  KawarpMap.forEach((kawarp, key) => {
+     const clock = kawarp as unknown as KawarpClock;
+-    clock.accumulatedTime = motionClock.time;
++    clock.accumulatedTime = key === PAGE_BACKGROUND_KEY ? pageMotionTime : motionClock.time;
+     clock.lastFrameTime = performance.now();
+     kawarp.scale = KawarpOptionsStatic.scale ?? 1;
+   });
++  lastMotionClockTime = null;
+ }
+ 
+ /** Read-only view of the music-driven clock, for `SpicyLyrics.testing.backgroundMotion()`. */
+@@ -177,6 +186,9 @@ onAnimationFrame((timestamp) => {
+       track: motionTrack && motionTrack.uri === uri ? motionTrack.model : null,
+     });
+     lastMotionFrame = timestamp;
++    const previousMotionClockTime = lastMotionClockTime ?? motionClock.time;
++    pageMotionTime += (motionClock.time - previousMotionClockTime) * PAGE_BACKGROUND_SPEED_MULTIPLIER;
++    lastMotionClockTime = motionClock.time;
+   }
+ 
+   KawarpMap.forEach((kawarp, key) => {
+@@ -188,7 +200,7 @@ onAnimationFrame((timestamp) => {
+       return;
+     }
+     if (kawarp.scale !== motionClock.scale) kawarp.scale = motionClock.scale;
+-    kawarp.renderFrame(motionClock.time);
++    kawarp.renderFrame(key === PAGE_BACKGROUND_KEY ? pageMotionTime : motionClock.time);
+   });
+ });
+ 
+@@ -625,8 +637,8 @@ async function applyKawarpBackground(host: HTMLElement, key: string, track: Trac
+     // When CSS fades the canvas in, the first image goes in at once.
+     transitionDuration: cssFade ? 0 : KawarpOptionsStatic.transitionDuration,
+   });
+-  appliedSpeeds.set(kawarp, currentSpeed);
+   KawarpMap.set(key, kawarp);
++  applyAnimationSpeed(kawarp);
+   canvasKawarps.set(canvas, kawarp);
+   kawarpCanvases.set(kawarp, canvas);
+   host.appendChild(canvas);
+@@ -873,10 +885,22 @@ let currentSpeed = KawarpOptionsStatic.animationSpeed ?? PAUSED_SPEED;
+ /** The speed each instance was last handed, so an unchanged one isn't sent again on every tick. */
+ const appliedSpeeds = new WeakMap<Kawarp, number>();
+ 
++function speedForKawarp(kawarp: Kawarp): number {
++  for (const [key, instance] of KawarpMap) {
++    if (instance === kawarp) {
++      return key === PAGE_BACKGROUND_KEY
++        ? currentSpeed * PAGE_BACKGROUND_SPEED_MULTIPLIER
++        : currentSpeed;
++    }
++  }
++  return currentSpeed;
++}
++
+ function applyAnimationSpeed(kawarp: Kawarp) {
+-  if (appliedSpeeds.get(kawarp) === currentSpeed) return;
+-  appliedSpeeds.set(kawarp, currentSpeed);
+-  kawarp.setOptions({ animationSpeed: currentSpeed });
++  const speed = speedForKawarp(kawarp);
++  if (appliedSpeeds.get(kawarp) === speed) return;
++  appliedSpeeds.set(kawarp, speed);
++  kawarp.setOptions({ animationSpeed: speed });
+ }
+ 
+ function setAnimationSpeed(speed: number) {
+@@ -958,6 +982,13 @@ Global.Event.listen("playback:progress", async () => {
+     return;
+   }
+ 
++  // The normal path is intentionally fixed. Analysis is only needed by the optional
++  // reactive experiment; with it off, loudness and tempo must not change the speed.
++  if (!isExperimentEnabled("musicReactiveBackground")) {
++    setAnimationSpeed(1);
++    return;
++  }
++
+   latestPlaybackTrackUri = songUri;
+   const audioAnalysisData = await getAudioAnalysisForTrack(songUri);
+ 
+@@ -965,15 +996,5 @@ Global.Event.listen("playback:progress", async () => {
+   if (SpotifyPlayer.GetUri() !== songUri || latestPlaybackTrackUri !== songUri) return;
+ 
+   // The music-driven clock reads the analysis itself, every frame.
+-  if (isExperimentEnabled("musicReactiveBackground")) {
+-    setMotionTrack(songUri, audioAnalysisData);
+-    return;
+-  }
+-  if (!audioAnalysisData) {
+-    setAnimationSpeed(1);
+-    return;
+-  }
+-
+-  pruneAudioAnalysisCache(songUri);
+-  setAnimationSpeed(animSpeedController.getSpeedMultiplier(SpotifyPlayer.GetPosition() / 1000, audioAnalysisData));
++  setMotionTrack(songUri, audioAnalysisData);
+ });
+diff --git a/src/components/Global/SpotifyPlayer.ts b/src/components/Global/SpotifyPlayer.ts
+index 16d9d5f..77252c5 100644
+--- a/src/components/Global/SpotifyPlayer.ts
++++ b/src/components/Global/SpotifyPlayer.ts
+@@ -146,7 +146,7 @@ export const SpotifyPlayer = {
+     return 0;
+   },
+   Seek: (position: number): void => {
+-    (Spicetify?.Player as any)?.origin?.seekTo(position);
++    Spicetify?.Player?.seek(position);
+   },
+   GetCover: (size: CoverSizes): string | undefined => {
+     const item = Spicetify?.Player?.data?.item;
+diff --git a/src/components/Modal.ts b/src/components/Modal.ts
+index e046343..6216450 100644
+--- a/src/components/Modal.ts
++++ b/src/components/Modal.ts
+@@ -24,12 +24,20 @@ type ModalTransitionOptions = {
+ class _HTMLGenericModal extends HTMLElement {
+ 	private _onClose: (() => void) | null;
+ 	private _currentModalId: string | null;
++	private _hideTimer: ReturnType<typeof setTimeout> | null;
+ 
+ 	constructor() {
+ 		super();
+ 		this.classList.add("SpicyLyricsModal");
+ 		this._onClose = null;
+ 		this._currentModalId = null;
++		this._hideTimer = null;
++	}
++
++	private _cancelHide(): void {
++		if (this._hideTimer === null) return;
++		clearTimeout(this._hideTimer);
++		this._hideTimer = null;
+ 	}
+ 
+ 	private _applyModalId(modalId: string | null | undefined): void {
+@@ -45,15 +53,19 @@ class _HTMLGenericModal extends HTMLElement {
+ 	}
+ 
+ 	hide(): void {
++		if (this._hideTimer !== null) return;
+         const capturedOnClose = this._onClose;
+         this._onClose = null;
+         this._currentModalId = null;
+         const _removeFromDom = (timeoutDuration: number) => {
+-            setTimeout(() => {
+-                this?.remove();
+-                if (typeof capturedOnClose === "function") {
+-                    capturedOnClose();
+-                }
++			this._hideTimer = setTimeout(() => {
++				this._hideTimer = null;
++				try {
++					capturedOnClose?.();
++				} finally {
++					this.replaceChildren();
++					this.remove();
++				}
+             }, timeoutDuration)
+         };
+ 
+@@ -71,6 +83,7 @@ class _HTMLGenericModal extends HTMLElement {
+ 	 * Use for modal-to-modal transitions where the frame should stay visible.
+ 	 */
+ 	transition({ content, onClose = null, closeHandler = null, modalId = null, title = null }: ModalTransitionOptions): void {
++		this._cancelHide();
+ 		if (typeof this._onClose === "function") {
+ 			this._onClose();
+ 		}
+@@ -106,6 +119,7 @@ class _HTMLGenericModal extends HTMLElement {
+ 	 * @param {boolean} [options.closeOnOutsideClick=true] - Allow closing modal by clicking outside
+ 	 */
+ 	display({ title, content, isLarge = false, onClose = null, closeBtn = true, closeOnOutsideClick = true, closeHandler = null, modalId = null }: ModalDisplayOptions): void {
++		this._cancelHide();
+ 		// If a previous onClose exists, call it before displaying a new popup
+ 		if (typeof this._onClose === "function") {
+ 			this._onClose();
+@@ -168,4 +182,4 @@ class _HTMLGenericModal extends HTMLElement {
+ 	}
+ }
+ customElements.define("sl-generic-modal", _HTMLGenericModal);
+-export const PopupModal = new _HTMLGenericModal();
+\ No newline at end of file
++export const PopupModal = new _HTMLGenericModal();
+diff --git a/src/css/ContentBox.css b/src/css/ContentBox.css
+index 65bd2dd..f0938b4 100644
+--- a/src/css/ContentBox.css
++++ b/src/css/ContentBox.css
+@@ -931,6 +931,8 @@
+ 
+ /* Geometry shared by both progress-bar skins — only the skin below differs. */
+ #SpicyLyricsPage .Timeline .SliderBar {
++  --TraveledColor: var(--accent);
++  --RemainingColor: var(--color-text-quaternary);
+   --SliderProgress: 0.6;
+   border-radius: 100cqw;
+   flex-grow: 1;
+@@ -2271,4 +2273,4 @@
+ 
+ #SpicyLyricsPage .MediaImageContainer .fi_FromImage.MB_anim_fimg::before {
+   opacity: 1;
+-}
+\ No newline at end of file
++}
+diff --git a/src/css/DynamicBG/spicy-dynamic-bg.css b/src/css/DynamicBG/spicy-dynamic-bg.css
+index c88af5a..94cdb3f 100644
+--- a/src/css/DynamicBG/spicy-dynamic-bg.css
++++ b/src/css/DynamicBG/spicy-dynamic-bg.css
+@@ -8,6 +8,7 @@
+   top: 0;
+   width: 100%;
+   transform-origin: center center;
++  /* Keep the moving cover's hue recognizable instead of multiplying it into a new palette. */
+   filter: saturate(2.5) brightness(0.65);
+ }
+ 
+diff --git a/src/utils/Gets/GetProgress.ts b/src/utils/Gets/GetProgress.ts
+index f08e249..ca8fc7b 100644
+--- a/src/utils/Gets/GetProgress.ts
++++ b/src/utils/Gets/GetProgress.ts
+@@ -88,6 +88,16 @@ const LOCAL_SOURCE_STALL_TIMEOUT = 500;
+ // Requiring a run is what stops a source that moves once every few seconds
+ // from causing that step each time it twitches.
+ const LOCAL_SOURCE_RECOVERY_STREAK = 3;
++const PAUSED_SEEK_THRESHOLD = 500;
++
++type DisplayedProgress = {
++  TrackUri: string | null;
++  Value: number;
++  SourcePosition: number;
++};
++
++let lastDisplayedProgress: DisplayedProgress | null = null;
++let pausedDisplayedProgress: DisplayedProgress | null = null;
+ 
+ function clampToTrack(position: number): number {
+   const duration = SpotifyPlayer.GetDuration();
+@@ -393,6 +403,8 @@ export const requestPositionSync = () => {
+ };
+ 
+ export default function GetProgress() {
++  const currentTrackUri = SpotifyPlayer.GetUri() ?? null;
++
+   if (SpotifyPlayer.GetContentType() !== "track") {
+     return Spicetify.Player.getProgress();
+   }
+@@ -413,12 +425,25 @@ export default function GetProgress() {
+   // Until the first poll for a new track lands, the last sample is the previous
+   // track's position. Seeding the smoothed clock from it caused a one-poll spike
+   // and a spurious "drastic change" force-scroll; use the player's own estimate.
+-  if (syncedPosition.TrackUri !== (SpotifyPlayer.GetUri() ?? null)) {
++  if (syncedPosition.TrackUri !== currentTrackUri) {
+     const isPlaying = Spicetify.Player.isPlaying();
+-    return normalizeProgress(
+-      Spicetify.Player.getProgress() - lyricsOffsetMs(SpotifyPlayer.GetUri()),
+-      isPlaying
+-    );
++    const sourcePosition = Spicetify.Player.getProgress();
++    const value = normalizeProgress(sourcePosition - lyricsOffsetMs(currentTrackUri), isPlaying);
++    if (isPlaying) {
++      pausedDisplayedProgress = null;
++      lastDisplayedProgress = {
++        TrackUri: currentTrackUri,
++        Value: value,
++        SourcePosition: sourcePosition,
++      };
++    } else {
++      pausedDisplayedProgress = {
++        TrackUri: currentTrackUri,
++        Value: value,
++        SourcePosition: sourcePosition,
++      };
++    }
++    return value;
+   }
+ 
+   const { StartedSyncAt, Position } = syncedPosition;
+@@ -433,13 +458,46 @@ export default function GetProgress() {
+   const playbackOffset = lyricsOffsetMs(syncedPosition.TrackUri);
+ 
+   if (!Spicetify.Player.isPlaying()) {
+-    // Static when paused. The synced position already comes from getPositionState
+-    // (kept fresh by requestPositionSync), so return it directly.
+-    return normalizeProgress(Position - playbackOffset, false);
++    // Keep the exact position that was visible when playback paused. The playing
++    // branch includes the audio-output lead below; recomputing from Position here
++    // would remove that lead and move a tight TTML word back to the previous one.
++    if (
++      pausedDisplayedProgress?.TrackUri === currentTrackUri &&
++      Math.abs(Position - pausedDisplayedProgress.SourcePosition) <= PAUSED_SEEK_THRESHOLD
++    ) {
++      return pausedDisplayedProgress.Value;
++    }
++
++    if (
++      lastDisplayedProgress?.TrackUri === currentTrackUri &&
++      Math.abs(Position - lastDisplayedProgress.SourcePosition) <= PAUSED_SEEK_THRESHOLD
++    ) {
++      pausedDisplayedProgress = {
++        TrackUri: currentTrackUri,
++        Value: lastDisplayedProgress.Value,
++        SourcePosition: Position,
++      };
++      return lastDisplayedProgress.Value;
++    }
++
++    const value = normalizeProgress(Position - playbackOffset, false);
++    pausedDisplayedProgress = {
++      TrackUri: currentTrackUri,
++      Value: value,
++      SourcePosition: Position,
++    };
++    return value;
+   }
+ 
++  pausedDisplayedProgress = null;
+   const FinalPosition = Position + deltaTime;
+-  return normalizeProgress(FinalPosition + PROGRESS_POSITION_OFFSET - playbackOffset, true);
++  const value = normalizeProgress(FinalPosition + PROGRESS_POSITION_OFFSET - playbackOffset, true);
++  lastDisplayedProgress = {
++    TrackUri: currentTrackUri,
++    Value: value,
++    SourcePosition: Position,
++  };
++  return value;
+ }
+ 
+ // DEPRECATED
+diff --git a/src/utils/Lyrics/lyrics.ts b/src/utils/Lyrics/lyrics.ts
+index c1000d1..65eac1c 100644
+--- a/src/utils/Lyrics/lyrics.ts
++++ b/src/utils/Lyrics/lyrics.ts
+@@ -7,7 +7,10 @@ import { PageContainer } from "../../components/Pages/PageView.ts";
+ import { Maid } from "../../modules/Maid.ts";
+ import { onAnimationFrame } from "../AnimationFrameLoop.ts";
+ 
+-export const ScrollingIntervalTime = Infinity;
++// 50ms is far finer than the line changes this reacts to, which run seconds
++// apart. It ran every frame, and every call walks the whole lyric list and
++// allocates a copy of the line it settles on.
++export const ScrollingIntervalTime = 0.05;
+ 
+ export const getLyricsBetweenShow = () => ($minimalLyricsMode.get() ? 5 : 3);
+ 
+@@ -246,73 +249,33 @@ onAnimationFrame(LyricsInterval);
+ let LinesEvListenerMaid: Maid | null = null;
+ let LinesEvListenerExists: boolean = false;
+ 
+-// Spotify fades audio in for roughly this long after a seek, so landing exactly
+-// on a line's start swallows its first syllable on faster songs.
++// Spotify fades audio in for roughly this long, so landing exactly on a line's
++// start swallows its first syllable on faster songs.
+ const SEEK_FADE_COMPENSATION_MS = 300;
+ 
+ function SeekToLineStart(startTime: number) {
+-  const target = $seekFadeCompensation.get()
++  const position = $seekFadeCompensation.get()
+     ? Math.max(0, startTime - SEEK_FADE_COMPENSATION_MS)
+     : startTime;
+-  SpotifyPlayer.Seek(target);
+-  Global.Event.evoke("song:seek", target);
++  SpotifyPlayer.Seek(position);
++  Global.Event.evoke("song:seek", position);
+ }
+ 
+ // Define proper type for event parameter
+ function LinesEvListener(e: MouseEvent) {
+   const target = e.target as HTMLElement;
+-  if (target.classList.contains("line")) {
+-    let startTime: number | undefined;
+-
+-    LyricsObject.Types.Line.Lines.forEach((line) => {
+-      if (line.HTMLElement === target) {
+-        startTime = line.StartTime;
+-        if (line.Syllables?.Lead && line.Syllables.Lead.length > 0) {
+-          startTime = line.Syllables.Lead[0].StartTime;
+-        }
+-      }
+-    });
+-
+-    if (startTime !== undefined) SeekToLineStart(startTime);
+-  } else if (target.classList.contains("word")) {
+-    let startTime: number | undefined;
+-
+-    LyricsObject.Types.Syllable.Lines.forEach((line) => {
+-      if (line.Syllables?.Lead) {
+-        line.Syllables.Lead.forEach((word, _, array) => {
+-          if (word.HTMLElement === target) {
+-            startTime = line.StartTime;
+-            if (array.length > 0) {
+-              startTime = array[0].StartTime;
+-            }
+-          }
+-        });
+-      }
+-    });
+-
+-    if (startTime !== undefined) SeekToLineStart(startTime);
+-  } else if (target.classList.contains("Emphasis")) {
+-    let startTime: number | undefined;
+-
+-    LyricsObject.Types.Syllable.Lines.forEach((line) => {
+-      if (line.Syllables?.Lead) {
+-        line.Syllables.Lead.forEach((word, _, array) => {
+-          if (word?.Letters) {
+-            word.Letters.forEach((letter) => {
+-              if (letter.HTMLElement === target) {
+-                startTime = line.StartTime;
+-                if (array.length > 0) {
+-                  startTime = array[0].StartTime;
+-                }
+-              }
+-            });
+-          }
+-        });
+-      }
+-    });
+-
+-    if (startTime !== undefined) SeekToLineStart(startTime);
+-  }
++  const lineElement = target.closest<HTMLElement>(".line");
++  if (!lineElement) return;
++
++  const line =
++    LyricsObject.Types.Syllable.Lines.find(
++      (candidate) => candidate.HTMLElement === lineElement,
++    ) ??
++    LyricsObject.Types.Line.Lines.find(
++      (candidate) => candidate.HTMLElement === lineElement,
++    );
++
++  if (line) SeekToLineStart(line.StartTime);
+ }
+ 
+ export function addLinesEvListener() {
+diff --git a/src/utils/stores.ts b/src/utils/stores.ts
+index 2cfcbc2..f9f795f 100644
+--- a/src/utils/stores.ts
++++ b/src/utils/stores.ts
+@@ -250,9 +250,9 @@ export const $showScrollToActive = persistAtom<boolean>("showScrollToActive", tr
+ // Frame rate cap for everything that redraws every frame (lyrics animation,
+ // animated background, smooth-scroll glide). On high refresh rate displays every
+ // extra frame is another repaint of the whole page, so this bounds the per-second
+-// work. Off by default, which draws on every display refresh as before; the
+-// slider value only applies once the cap is turned on.
+-export const $animationFpsCapEnabled = persistAtom<boolean>("animationFpsCapEnabled", false);
++// work. On by default, capped at the slider value below; turning it off in
++// Settings > Appearance draws on every display refresh instead.
++export const $animationFpsCapEnabled = persistAtom<boolean>("animationFpsCapEnabled", true);
+ export const $animationFpsCap = persistAtom<number>("animationFpsCap", 60);
+ 
+ // Version atom — NOT persisted, set once at startup

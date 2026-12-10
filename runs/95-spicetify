@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+
+# Spicetify + custom spotify-keybinds.js + custom Spicy Lyrics fork
+# Patch (60 FPS cap, idle CPU throttling, 3x Kawarp speed, spring physics) lives in runs/patches/spicy-lyrics.patch.
+
+PATCH_DIR="$DEV_ENV/runs/patches"
+PATCH_FILE="$PATCH_DIR/spicy-lyrics.patch"
+BASE_SHA_FILE="$PATCH_DIR/spicy-lyrics-base-sha.txt"
+SPICY_REPO="$HOME/spicy-lyrics"
+EXT_DIR="$HOME/.config/spicetify/Extensions"
+
+install_yay \
+    spotify \
+    spicetify-cli
+
+if [[ "$DRY_RUN" != "1" ]] && [[ ! -d /opt/spotify ]]; then
+    echo "WARN: /opt/spotify not found. Install spotify first." >&2
+    exit 0
+fi
+
+# Grant Spicetify write access to /opt/spotify
+if [[ -d /opt/spotify && ! -w /opt/spotify/Apps ]]; then
+    log "granting write permission on /opt/spotify for spicetify"
+    execute sudo chmod a+wr /opt/spotify
+    execute sudo chmod a+wr -R /opt/spotify/Apps
+fi
+
+# Install custom spotify-keybinds.js (j/k/l & arrow seek keybinds)
+if [[ "$DRY_RUN" == "1" ]]; then
+    log "write $EXT_DIR/spotify-keybinds.js"
+else
+    mkdir -p "$EXT_DIR"
+    cat <<'EOF' > "$EXT_DIR/spotify-keybinds.js"
+(function spotifyKeybinds() {
+    const extensionKey = "__dotfilesSpotifyKeybinds";
+
+    function isEditableTarget(target) {
+        return target instanceof HTMLElement && (
+            target.isContentEditable ||
+            ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+        );
+    }
+
+    function initialize() {
+        if (!window.Spicetify?.Player) {
+            window.setTimeout(initialize, 100);
+            return;
+        }
+
+        window[extensionKey]?.cleanup?.();
+
+        const seekBy = (milliseconds) => {
+            const progress = Spicetify.Player.getProgress();
+            const duration = Spicetify.Player.getDuration();
+
+            if (!Spicetify.Player.data || !Number.isFinite(progress) || !Number.isFinite(duration) || duration <= 0) {
+                return false;
+            }
+
+            Spicetify.Player.seek(Math.min(duration, Math.max(0, progress + milliseconds)));
+            return true;
+        };
+
+        const handleKeydown = (event) => {
+            if (
+                event.defaultPrevented ||
+                event.altKey ||
+                event.ctrlKey ||
+                event.metaKey ||
+                isEditableTarget(event.target)
+            ) {
+                return;
+            }
+
+            if (event.shiftKey && !["ArrowLeft", "ArrowRight"].includes(event.key)) {
+                return;
+            }
+
+            let handled = false;
+
+            switch (event.key.toLowerCase()) {
+                case "j":
+                    handled = !event.shiftKey && seekBy(-10000);
+                    break;
+                case "l":
+                    handled = !event.shiftKey && seekBy(10000);
+                    break;
+                case "k":
+                    if (!event.shiftKey && Spicetify.Player.data) {
+                        Spicetify.Player.togglePlay();
+                        handled = true;
+                    }
+                    break;
+                case "arrowleft":
+                    handled = !event.shiftKey && seekBy(-5000);
+                    break;
+                case "arrowright":
+                    handled = !event.shiftKey && seekBy(5000);
+                    break;
+                default:
+                    break;
+            }
+
+            if (handled) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        };
+
+        document.addEventListener("keydown", handleKeydown, true);
+        window[extensionKey] = {
+            cleanup: () => document.removeEventListener("keydown", handleKeydown, true),
+        };
+    }
+
+    initialize();
+})();
+EOF
+    log "installed $EXT_DIR/spotify-keybinds.js"
+fi
+
+# Clone, patch, build, and deploy custom Spicy Lyrics fork
+base_sha="$(tr -d '[:space:]' < "$BASE_SHA_FILE")"
+
+if [[ "$DRY_RUN" == "1" ]]; then
+    log "ensure $SPICY_REPO at base $base_sha with runs/patches/spicy-lyrics.patch"
+    log "bun install && bun run build -> $EXT_DIR/spicy-lyrics-live.js"
+    log "spicetify config extensions spicy-lyrics-live.js spotify-keybinds.js"
+    log "spicetify backup apply"
+    exit 0
+fi
+
+if [[ ! -d "$SPICY_REPO/.git" ]]; then
+    git clone https://github.com/Spikerko/spicy-lyrics.git "$SPICY_REPO"
+    git -C "$SPICY_REPO" checkout -B perf/fps-cap-60 "$base_sha"
+else
+    log "using existing repo at $SPICY_REPO (will not clobber local work)"
+fi
+
+if git -C "$SPICY_REPO" apply --reverse --check "$PATCH_FILE" 2>/dev/null; then
+    log "spicy-lyrics custom patch already applied"
+elif git -C "$SPICY_REPO" apply --check "$PATCH_FILE" 2>/dev/null; then
+    git -C "$SPICY_REPO" apply "$PATCH_FILE"
+    log "applied runs/patches/spicy-lyrics.patch"
+else
+    echo "WARN: spicy-lyrics.patch did not apply cleanly against current $SPICY_REPO state; building existing working tree." >&2
+fi
+
+(cd "$SPICY_REPO" && bun install && bun run build)
+cp -f "$SPICY_REPO/dist/spicy-lyrics.js" "$EXT_DIR/spicy-lyrics-live.js"
+log "deployed $EXT_DIR/spicy-lyrics-live.js"
+
+if [[ -f "$HOME/.config/spotify/prefs" ]]; then
+    spicetify config prefs_path "$HOME/.config/spotify/prefs"
+    spicetify config extensions spicy-lyrics-live.js spotify-keybinds.js
+    spicetify config experimental_features 1
+    spicetify backup apply || spicetify apply
+    log "applied Spicetify extensions (spicy-lyrics-live.js + spotify-keybinds.js)"
+else
+    log "Spotify has not been launched yet (~/.config/spotify/prefs missing)."
+    log "Launch Spotify once, sign in, then re-run: ./run spicetify"
+fi

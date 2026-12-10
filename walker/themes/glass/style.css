@@ -1,0 +1,138 @@
+@define-color bar-bg rgba(0, 0, 0, 0);
+
+@define-color main-bg rgba(15, 15, 15, 0.50);
+@define-color main-fg #BECAD3;
+
+@define-color wb-act-bg #a6adc8;
+@define-color wb-act-fg #1E1E1E;
+
+@define-color wb-hvr-bg #f5c2e7;
+@define-color wb-hvr-fg #1E1E1E;
+
+
+/* ============================================================
+ * WALKER — GLASS
+ * ============================================================ */
+
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 14px;
+}
+
+
+/* Main launcher */
+
+.box-wrapper {
+    background: @main-bg;
+    border: 2px solid rgba(190, 202, 211, 0.14);
+    border-radius: 25px;
+
+    padding: 18px;
+
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.45),
+        0 4px 18px rgba(0, 0, 0, 0.30);
+}
+
+/* Search area */
+
+.input {
+    background: rgba(30, 30, 30, 0.68);
+
+    color: @main-fg;
+
+    border: none;
+    outline: none;
+    box-shadow: none;
+
+    border-radius: 10px;
+
+    min-height: 25px;
+    padding: 10px 15px;
+
+    font-size: 14px;
+
+    caret-color: #f5c2e7;
+}
+
+.input placeholder {
+    color: rgba(190, 202, 211, 0.38);
+}
+
+/* Application list */
+
+.list {
+    margin-top: 8px;
+}
+
+
+/* Individual entries */
+
+child {
+    min-height: 38px;
+
+    border-radius: 10px;
+
+    padding: 6px 10px;
+
+    margin: 1px 0;
+}
+
+
+/* Hover */
+
+child:hover {
+    background: @wb-hvr-bg;
+    color: @wb-hvr-fg;
+}
+
+
+/* Selected item */
+
+child:selected {
+    background: @wb-act-bg;
+    color: @wb-act-fg;
+}
+
+
+/* Selected item while keyboard navigating */
+
+child:selected label {
+    color: @wb-act-fg;
+}
+
+
+/* Normal application text */
+
+child label {
+    color: @main-fg;
+}
+
+
+/* Icons */
+
+child image {
+    -gtk-icon-size: 30px;
+    margin-right: 10px;
+}
+
+
+/* Scrollbar */
+
+scrollbar {
+    opacity: 0;
+}
+
+
+/* Empty state */
+
+.error {
+    color: rgba(190, 202, 211, 0.55);
+}
+
+
+/* Separators */
+
+separator {
+    background: rgba(190, 202, 211, 0.06);
+}

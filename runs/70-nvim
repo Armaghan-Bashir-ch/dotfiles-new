@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+
+# Neovim + treesitter CLI + Lua linter
+install_pacman \
+    neovim \
+    tree-sitter-cli
+
+# Link full tracked NvChad config directly (never clone upstream NvChad over it)
+link_path "$DEV_ENV/nvim" "$HOME/.config/nvim"
+
+if command -v luarocks &>/dev/null; then
+    if ! luarocks list --porcelain 2>/dev/null | grep -q '^luacheck\b'; then
+        execute sudo luarocks install luacheck
+    else
+        log "luacheck already installed"
+    fi
+fi

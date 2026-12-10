@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+
+# Hyprland compositor, screen lock/idle/night-light, wallpaper, screenshot & clipboard stack
+install_pacman \
+    hyprland \
+    hyprlock \
+    hypridle \
+    hyprpicker \
+    hyprsunset \
+    hyprshot \
+    awww \
+    xdg-desktop-portal-hyprland \
+    grim \
+    slurp \
+    wl-clipboard \
+    wl-clip-persist \
+    cliphist \
+    wtype \
+    wev \
+    libnotify \
+    wf-recorder \
+    network-manager-applet \
+    nwg-displays
+
+install_yay \
+    wlogout-git
+
+# Link Hyprland & Wlogout configs
+link_path "$DEV_ENV/hypr" "$HOME/.config/hypr"
+link_path "$DEV_ENV/wlogout" "$HOME/.config/wlogout"
+
+# Clone wallpapers repo used by rofi wallselect & awww
+clone_if_missing https://github.com/Armaghan-Bashir-ch/walls.git "$HOME/backgrounds" --depth=1
+
+# Seed monochrome midnight-silver palette for Quickshell modules if ~/.cache/wal/colors.json is absent
+if [[ ! -f "$HOME/.cache/wal/colors.json" ]]; then
+    if [[ "$DRY_RUN" == "1" ]]; then
+        log "seed default ~/.cache/wal/colors.json for Quickshell"
+    else
+        mkdir -p "$HOME/.cache/wal"
+        cat <<'EOF' > "$HOME/.cache/wal/colors.json"
+{
+    "wallpaper": "~/backgrounds/Catppuccin-Mocha/Black-PaintHover.jpg",
+    "alpha": "100",
+    "special": {
+        "background": "#050608",
+        "foreground": "#e5e8eb",
+        "cursor": "#e5e8eb"
+    },
+    "colors": {
+        "color0": "#050608",
+        "color1": "#778089",
+        "color2": "#99A2A9",
+        "color3": "#AFBBC5",
+        "color4": "#BAC6CF",
+        "color5": "#CAD3D9",
+        "color6": "#D4DCE2",
+        "color7": "#e5e8eb",
+        "color8": "#a0a2a4",
+        "color9": "#778089",
+        "color10": "#99A2A9",
+        "color11": "#AFBBC5",
+        "color12": "#BAC6CF",
+        "color13": "#CAD3D9",
+        "color14": "#D4DCE2",
+        "color15": "#e5e8eb"
+    }
+}
+EOF
+        log "seeded ~/.cache/wal/colors.json"
+    fi
+else
+    log "~/.cache/wal/colors.json already present"
+fi
+
+# Ensure Hyprland helper scripts are executable
+if [[ "$DRY_RUN" != "1" ]]; then
+    chmod +x "$DEV_ENV"/hypr/scripts/*.sh 2>/dev/null || true
+    mkdir -p "$HOME/screenshots"
+else
+    log "chmod +x $DEV_ENV/hypr/scripts/*.sh && mkdir -p ~/screenshots"
+fi

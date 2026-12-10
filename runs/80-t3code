@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_lib.sh"
+
+# T3 Code Nightly + custom Midnight Pine theme, keybindings, client settings, and app.asar patches
+install_yay \
+    t3code-nightly-bin
+
+# Provide `t3code` on ~/.local/bin (used by hyprland.lua and setup-start.sh)
+execute mkdir -p "$HOME/.local/bin"
+if [[ -x /usr/bin/t3code-nightly ]]; then
+    link_path /usr/bin/t3code-nightly "$HOME/.local/bin/t3code"
+else
+    log "skipping ~/.local/bin/t3code symlink (/usr/bin/t3code-nightly not present yet)"
+fi
+
+# Hard-link Midnight Pine theme, keybindings, and client UI settings into ~/.t3/userdata/
+if [[ "$DRY_RUN" == "1" ]]; then
+    log "$DEV_ENV/t3code-custom/install.sh"
+    log "sudo python3 $DEV_ENV/t3code-custom/patch-t3code.py"
+else
+    "$DEV_ENV/t3code-custom/install.sh"
+
+    if [[ -f /opt/t3code-nightly-bin/resources/app.asar ]]; then
+        if python3 "$DEV_ENV/t3code-custom/patch-t3code.py" --check 2>/dev/null | grep -q '^\[unpatched\]'; then
+            log "applying T3 Code app.asar patches"
+            sudo python3 "$DEV_ENV/t3code-custom/patch-t3code.py"
+        else
+            log "T3 Code app.asar patches already applied (or verified)"
+        fi
+    else
+        log "app.asar not found at /opt/t3code-nightly-bin/resources/app.asar; skipping binary patches"
+    fi
+fi
