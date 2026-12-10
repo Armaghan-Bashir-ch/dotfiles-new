@@ -28,7 +28,7 @@ addresses() {
     log 'Cannot read Hyprland clients'; return 1
   }
   # Substring match: Wayland app_id classes differ from the binary name
-  # (e.g. ghostty reports com.mitchellh.ghostty, evince reports org.gnome.Evince).
+  # (e.g. ghostty reports com.mitchellh.ghostty, t3code reports com.t3tools.T3Code).
   jq -r --arg needle "$needle" '.[] | select((.class | ascii_downcase) | contains($needle)) | .address' <<<"$clients"
 }
 
@@ -68,12 +68,7 @@ if command -v hyprctl >/dev/null && command -v jq >/dev/null; then
   place_app spotify 3 spotify --ozone-platform=wayland \
     --remote-debugging-port=9222 --remote-debugging-address=127.0.0.1 \
     --remote-allow-origins=http://127.0.0.1:9222 || apps=partial
-  if [[ -f $HOME/books/HP-Books/HP-6.pdf ]]; then
-    place_app evince 5 evince "$HOME/books/HP-Books/HP-6.pdf" || apps=partial
-  else
-    log 'WARNING: HP-6.pdf is missing; skipping Evince'
-    apps=partial
-  fi
+  place_app t3code 4 t3code || apps=partial
 else
   log 'Missing hyprctl or jq; skipping application placement'
   apps=skipped
