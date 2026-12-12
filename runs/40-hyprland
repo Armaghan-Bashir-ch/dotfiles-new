@@ -13,6 +13,7 @@ install_pacman \
     awww \
     xdg-desktop-portal-hyprland \
     grim \
+    imagemagick \
     slurp \
     wl-clipboard \
     wl-clip-persist \
@@ -77,8 +78,8 @@ fi
 
 # Ensure Hyprland helper scripts are executable
 if [[ "$DRY_RUN" != "1" ]]; then
-    chmod +x "$DEV_ENV"/hypr/scripts/*.sh 2>/dev/null || true
+    chmod +x "$DEV_ENV"/hypr/scripts/*.sh "$DEV_ENV/wlogout/launch.sh" 2>/dev/null || true
     mkdir -p "$HOME/screenshots"
 else
-    log "chmod +x $DEV_ENV/hypr/scripts/*.sh && mkdir -p ~/screenshots"
+    log "chmod +x $DEV_ENV/hypr/scripts/*.sh $DEV_ENV/wlogout/launch.sh && mkdir -p ~/screenshots"
 fi
