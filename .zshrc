@@ -255,3 +255,8 @@ export PNPM_HOME="$HOME/.local/share/pnpm"
 export PATH="$PNPM_HOME:$PATH"
 export PNPM_HOME="$HOME/.local/share/pnpm"
 export PATH="$PNPM_HOME/bin:$PATH"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/armaghan/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
