@@ -157,7 +157,7 @@ hl.window_rule({
 })
 
 hl.layer_rule({ match = { namespace = "logout_dialog" }, blur = true })
-hl.layer_rule({ match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.5 })
+hl.layer_rule({ match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.15 })
 hl.layer_rule({ match = { namespace = "walker" }, blur = true, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "quickshell:network" }, blur = true, ignore_alpha = 0.15 })
 hl.layer_rule({ match = { namespace = "quickshell:bluetooth" }, blur = true, ignore_alpha = 0.15 })

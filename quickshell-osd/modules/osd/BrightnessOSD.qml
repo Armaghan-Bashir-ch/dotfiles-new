@@ -77,7 +77,7 @@ PanelWindow {
         radius: 28
         color: Qt.rgba(pywal.surfaceContainerHighest.r, pywal.surfaceContainerHighest.g, pywal.surfaceContainerHighest.b, 0.2)
         border.width: 1
-        border.color: "#5B6473"
+        border.color: Qt.rgba(pywal.primary.r, pywal.primary.g, pywal.primary.b, 0.45)
         clip: true
 
         RowLayout {
@@ -104,7 +104,7 @@ PanelWindow {
                     width: parent.width * (root.currentBrightness / 100)
                     height: parent.height
                     radius: 5
-                    color: "#becad3"
+                    color: pywal.primary
 
                     Behavior on width {
                         NumberAnimation {
@@ -120,7 +120,7 @@ PanelWindow {
                     radius: 6
                     x: Math.max(0, Math.min(parent.width - width, parent.width * (root.currentBrightness / 100) - width / 2))
                     y: (parent.height - height) / 2
-                    color: "#becad3"
+                    color: pywal.primary
                     border.width: 2
                     border.color: pywal.surfaceContainerHighest
                 }

@@ -19,7 +19,7 @@ FocusScope {
     focus: true
 
     readonly property color cSurface: root.pywal ? root.pywal.surface : "#14141a"
-    readonly property color cPrimary: root.pywal ? root.pywal.primary : "#CE6649"
+    readonly property color cPrimary: root.pywal ? root.pywal.primary : "#82B7B0"
     readonly property color cOnSurface: root.pywal ? root.pywal.foreground : "#e5e8eb"
     readonly property color cOnSurfaceVariant: root.pywal ? root.pywal.onSurfaceMuted : "#9a9a9a"
     readonly property color cError: root.pywal ? root.pywal.error : "#DE1222"
@@ -32,7 +32,7 @@ FocusScope {
         radius: 28
         color: Qt.rgba(root.cSurface.r, root.cSurface.g, root.cSurface.b, 0.2)
         border.width: 1
-        border.color: Qt.rgba(0.42, 0.52, 0.71, 0.67)
+        border.color: Qt.rgba(root.cPrimary.r, root.cPrimary.g, root.cPrimary.b, 0.45)
         clip: true
 
         ColumnLayout {

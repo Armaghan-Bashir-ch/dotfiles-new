@@ -80,7 +80,7 @@ PanelWindow {
     readonly property color cSecondary: pywal.secondary
     readonly property color cOnSurface: pywal.foreground
     readonly property color cOnSurfaceVariant: pywal.onSurfaceMuted
-    readonly property color cActive: "#becad3"
+    readonly property color cActive: pywal.primary
 
     FocusScope {
         id: panelContent
@@ -114,7 +114,7 @@ PanelWindow {
             radius: 28
             color: Qt.rgba(root.cSurface.r, root.cSurface.g, root.cSurface.b, 0.2)
             border.width: 1
-            border.color: "#5B6473"
+            border.color: Qt.rgba(root.cPrimary.r, root.cPrimary.g, root.cPrimary.b, 0.45)
             clip: true
 
             MouseArea { anchors.fill: parent; onClicked: (mouse) => mouse.accepted = true }

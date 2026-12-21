@@ -58,7 +58,7 @@ Item {
         border.color: root.flatStyle
             ? field.activeFocus
                 ? Qt.rgba(root.accentColor.r, root.accentColor.g, root.accentColor.b, 0.55)
-                : "#5B6473"
+                : Qt.rgba(root.accentColor.r, root.accentColor.g, root.accentColor.b, 0.28)
             : field.activeFocus
                 ? Qt.rgba(root.accentColor.r, root.accentColor.g, root.accentColor.b, 0.65)
                 : Qt.rgba(1, 1, 1, field.hovered ? GlassTheme.borderHover : GlassTheme.borderStandard)

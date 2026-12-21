@@ -14,7 +14,7 @@ Item {
 
     readonly property color cSurface: pywal ? pywal.surfaceContainer : "#1a1a1a"
     readonly property color cOnSurface: pywal ? pywal.foreground : "#dddddd"
-    readonly property color cPrimary: "#becad3"
+    readonly property color cPrimary: pywal ? pywal.primary : "#82B7B0"
 
     Layout.fillWidth: true
     Layout.preferredHeight: 64

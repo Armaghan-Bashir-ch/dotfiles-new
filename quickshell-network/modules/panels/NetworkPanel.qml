@@ -36,8 +36,8 @@ FocusScope {
     readonly property color cPrimary: pywal.primary
     readonly property color cOnSurface: pywal.foreground
     readonly property color cOnSurfaceVariant: pywal.onSurfaceMuted
-    // Connected-state accent (kept identical to the original menu).
-    readonly property color cActive: "#becad3"
+    // Connected-state accent (matches Decay-Green primary).
+    readonly property color cActive: pywal.primary
 
     // === Networks (preserved ordering: active first, then by strength) ======
     readonly property var sortedNetworks: [...network.networks].sort((a, b) => {
@@ -114,7 +114,7 @@ FocusScope {
         radius: 28
         color: Qt.rgba(cSurface.r, cSurface.g, cSurface.b, 0.2)
         border.width: 1
-        border.color: Qt.rgba(0.42, 0.52, 0.71, 0.67)
+        border.color: Qt.rgba(cPrimary.r, cPrimary.g, cPrimary.b, 0.45)
         clip: true
 
         ColumnLayout {

@@ -10,7 +10,7 @@ Item {
     property string label: ""
     property string subLabel: ""
     property bool active: false
-    property color activeColor: "#becad3"
+    property color activeColor: "#82B7B0"
     property color textColor: "#e6e6e6"
     signal clicked()
 

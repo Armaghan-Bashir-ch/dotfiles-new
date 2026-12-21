@@ -1,13 +1,13 @@
-@define-color bar-bg rgba(0, 0, 0, 0);
+@define-color bar-bg rgba(31, 35, 40, 0.95);
 
-@define-color main-bg rgba(15, 15, 15, 0.50);
-@define-color main-fg #BECAD3;
+@define-color main-bg rgba(16, 20, 25, 0.72);
+@define-color main-fg #82B7B0;
 
-@define-color wb-act-bg #a6adc8;
-@define-color wb-act-fg #1E1E1E;
+@define-color wb-act-bg #93cee9;
+@define-color wb-act-fg #1f2328;
 
-@define-color wb-hvr-bg #f5c2e7;
-@define-color wb-hvr-fg #1E1E1E;
+@define-color wb-hvr-bg #93cee9;
+@define-color wb-hvr-fg #1f2328;
 
 
 /* ============================================================
@@ -24,7 +24,7 @@
 
 .box-wrapper {
     background: @main-bg;
-    border: 2px solid rgba(190, 202, 211, 0.14);
+    border: 2px solid rgba(130, 183, 176, 0.22);
     border-radius: 25px;
 
     padding: 18px;
@@ -37,7 +37,7 @@
 /* Search area */
 
 .input {
-    background: rgba(30, 30, 30, 0.68);
+    background: rgba(31, 35, 40, 0.72);
 
     color: @main-fg;
 
@@ -52,11 +52,11 @@
 
     font-size: 14px;
 
-    caret-color: #f5c2e7;
+    caret-color: @wb-act-bg;
 }
 
 .input placeholder {
-    color: rgba(190, 202, 211, 0.38);
+    color: rgba(130, 183, 176, 0.45);
 }
 
 /* Application list */
@@ -127,12 +127,12 @@ scrollbar {
 /* Empty state */
 
 .error {
-    color: rgba(190, 202, 211, 0.55);
+    color: rgba(130, 183, 176, 0.65);
 }
 
 
 /* Separators */
 
 separator {
-    background: rgba(190, 202, 211, 0.06);
+    background: rgba(130, 183, 176, 0.10);
 }

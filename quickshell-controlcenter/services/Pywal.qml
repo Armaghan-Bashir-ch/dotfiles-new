@@ -9,28 +9,28 @@ import "." as QsServices
 Singleton {
     id: root
 
-    // Pywal color properties with defaults as proper colors
-    property color background: "#070605"
-    property color foreground: "#e9e5e6"
-    property color cursor: "#e9e5e6"
+    // Waybar Decay-Green palette (independent of terminal pywal)
+    property color background: "#101419"
+    property color foreground: "#d8e6e4"
+    property color cursor: "#93cee9"
 
     // Individual color properties for easy access
-    property color color0: "#070605"
-    property color color1: "#DE1222"
-    property color color2: "#37B679"  // Green for connected states
-    property color color3: "#FF9F00"  // Orange for warnings
-    property color color4: "#CE6649"
-    property color color5: "#9A847D"
-    property color color6: "#B39FA7"
-    property color color7: "#e9e5e6"
-    property color color8: "#a3a0a1"
-    property color color9: "#DE1222"
-    property color color10: "#37B679"
-    property color color11: "#BE5052"
-    property color color12: "#CE6649"
-    property color color13: "#9A847D"
-    property color color14: "#B39FA7"
-    property color color15: "#e9e5e6"
+    property color color0: "#101419"
+    property color color1: "#e05f65"
+    property color color2: "#78dba9"  // Green for connected states
+    property color color3: "#f1cf8a"  // Warm amber for warnings
+    property color color4: "#82B7B0"  // Waybar Decay-Green main-fg
+    property color color5: "#93cee9"  // Waybar Decay-Green active/hover accent
+    property color color6: "#74bee9"
+    property color color7: "#d8e6e4"
+    property color color8: "#6b8582"
+    property color color9: "#e05f65"
+    property color color10: "#78dba9"
+    property color color11: "#f1cf8a"
+    property color color12: "#82B7B0"
+    property color color13: "#93cee9"
+    property color color14: "#74bee9"
+    property color color15: "#eaf2f0"
 
     // === Semantic Color Tokens ===
     // Use these instead of hardcoded colors for consistency
@@ -38,7 +38,7 @@ Singleton {
     // Primary accent color (derived from pywal)
     readonly property color primary: color4
     readonly property color primaryContainer: Qt.rgba(color4.r, color4.g, color4.b, 0.2)
-    readonly property color onPrimary: foreground
+    readonly property color onPrimary: background
 
     // Secondary accent
     readonly property color secondary: color5
@@ -128,13 +128,5 @@ Singleton {
         }
     }
 
-    // Load colors from pywal cache
-    FileView {
-        id: pywalFile
-        path: QsConfig.Config.paths.pywalColors
-        watchChanges: true
-        onLoaded: root.loadColors(text())
-        onFileChanged: root.loadColors(text())
-        onLoadFailed: err => QsServices.Logger.warn("Pywal", `colors.json not loaded: ${FileViewError.toString(err)}`)
-    }
+    // Static Decay-Green theme; keep independent of ~/.cache/wal/colors.json
 }
