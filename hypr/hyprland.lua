@@ -186,7 +186,14 @@ hl.bind(mainMod .. " + SHIFT + ESCAPE", hl.dsp.exec_cmd(systeminfo))
 hl.bind("CTRL + SPACE", hl.dsp.exec_cmd("walker"))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(reload))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("t3code"))
-hl.bind("CTRL + SHIFT + S", hl.dsp.global("com.t3tools.T3Code:capture-window"))
+hl.bind("CTRL + SHIFT + S", function()
+    local win = hl.get_active_window()
+    if win and (win.class == "com.t3tools.T3Code" or win.class == "t3code" or win.class == "T3 Code") then
+        hl.exec_cmd("~/.config/hypr/scripts/t3code-snapshot.sh")
+    elseif win then
+        hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL SHIFT", key = "S", window = win }))
+    end
+end)
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/setup-start.sh"))
 
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
