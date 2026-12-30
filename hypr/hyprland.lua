@@ -186,6 +186,7 @@ hl.bind(mainMod .. " + SHIFT + ESCAPE", hl.dsp.exec_cmd(systeminfo))
 hl.bind("CTRL + SPACE", hl.dsp.exec_cmd("walker"))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(reload))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("t3code"))
+hl.bind("CTRL + SHIFT + S", hl.dsp.global("com.t3tools.T3Code:capture-window"))
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/setup-start.sh"))
 
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
