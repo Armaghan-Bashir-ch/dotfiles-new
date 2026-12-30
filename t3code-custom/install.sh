@@ -27,5 +27,5 @@ install_file "$SRC_DIR/keybindings.json" "$T3_DIR/keybindings.json"
 install_file "$SRC_DIR/client-settings.json" "$T3_DIR/client-settings.json"
 
 echo ""
-echo "To reapply the T3 Code app.asar patches (DOM glass context menu, Nightly artwork, Thread Details stay-open):"
+echo "To reapply the T3 Code app.asar patches (DOM glass context menu, Nightly artwork, Thread Details stay-open, sidebar auto-fit):"
 echo "  sudo python3 \"$SRC_DIR/patch-t3code.py\""
